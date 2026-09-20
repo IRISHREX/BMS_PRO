@@ -1057,19 +1057,28 @@
             }
 
             function addextrastock(id) {
+                if ($('#formextrastock').length) {
+                    $('#formextrastock')[0].reset();
+                }
                 $("#pharmacy_extra_stock_id").val(id);
                 $("#extra_pharm_id").val(id);
+                $('#extra_batch_expire').val('');
+                $('#batch_extra_available_qty').val('');
+                $('#medicine_extra_batch_id').val('');
                 getextrabatchnolist(id);
                 holdModal('addExtraStockModal');
             }
 
             function getextrabatchnolist(id, selectid = '') {
-                var div_data = "";
-                $("#batch_extra_stock_no").html("<option value=''><?php echo $this->lang->line('select') ?></option>");
+                var div_data = "<option value=''><?php echo $this->lang->line('select'); ?></option>";
+                if ($('#batch_extra_stock_no').hasClass('select2-hidden-accessible')) {
+                    $('#batch_extra_stock_no').select2('destroy');
+                }
+                $("#batch_extra_stock_no").html(div_data);
                 $.ajax({
                     type: "POST",
                     url: base_url + "admin/pharmacy/getBatchNoList",
-                    data: {'pharmacy_id': id},
+                    data: {'pharmacy_id': id, 'batch_id': 1},
                     dataType: 'json',
                     success: function (res) {
                         $.each(res, function (i, obj)
@@ -1080,30 +1089,48 @@
                             }
                             div_data += "<option " + sel + " value='" + obj.batch_no + "'>" + obj.batch_no + "</option>";
                         });
-                        $('#batch_extra_stock_no').append(div_data);
+                        $('#batch_extra_stock_no').html(div_data);
+                        $('#batch_extra_stock_no').select2({
+                            tags: true,
+                            dropdownParent: $('#addExtraStockModal'),
+                            placeholder: "<?php echo $this->lang->line('select'); ?>",
+                            allowClear: true,
+                            width: '100%'
+                        });
                     }
                 });
             }
 
             function getExtraExpire(batch_no) {               
-               if(batch_no==""){
-                 $("#extra_batch_expire").val('');
-               }else{
+                var pharmacy_id = $("#pharmacy_extra_stock_id").val() || $("#extra_pharm_id").val();
+                if(!batch_no || batch_no == ""){
+                    $("#extra_batch_expire").val('');
+                    $("#batch_extra_available_qty").val('');
+                    $("#medicine_extra_batch_id").val('');
+                }else{
                     $.ajax({
                         type: "POST",
                         url: base_url + "admin/pharmacy/getExpireDate",
-                        data: {'batch_no': batch_no},
+                        data: {'batch_no': batch_no, 'pharmacy_id': pharmacy_id},
                         dataType: 'json',
                         success: function (data) {
-                            if (data != null) {
+                            if (data != null && data.id) {
                                 $('#extra_batch_expire').val(data.expiry);
                                 $('#batch_extra_available_qty').val(data.available_quantity);
                                 $('#medicine_extra_batch_id').val(data.id);
+                            } else {
+                                $('#extra_batch_expire').val('');
+                                $('#batch_extra_available_qty').val('0');
+                                $('#medicine_extra_batch_id').val('');
                             }
                         }
                     });
-               }                
+                }                
             }
+
+            $(document).on('change', '#batch_extra_stock_no', function () {
+                getExtraExpire($(this).val());
+            });
 
     $(document).on('click','.delete_selected',function(){       
 		var $this = $(this);     
@@ -1156,7 +1183,22 @@ if (confirm('<?php echo $this->lang->line('are_you_sure_you_want_to_delete_this'
         $('#formstock')[0].reset();
         if ($('#formextrastock').length) {
             $('#formextrastock')[0].reset();
+            if ($('#batch_extra_stock_no').hasClass('select2-hidden-accessible')) {
+                $('#batch_extra_stock_no').val('').trigger('change.select2');
+            }
         }
+    });
+
+    $('#addExtraStockModal').on('hidden.bs.modal', function () {
+        if ($('#batch_extra_stock_no').hasClass('select2-hidden-accessible')) {
+            $('#batch_extra_stock_no').val('').trigger('change.select2');
+        }
+        if ($('#formextrastock').length) {
+            $('#formextrastock')[0].reset();
+        }
+        $('#medicine_extra_batch_id').val('');
+        $('#batch_extra_available_qty').val('');
+        $('#extra_batch_expire').val('');
     });
 </script>
 

@@ -1556,8 +1556,11 @@ class Pharmacy_model extends MY_Model
         return $query->row();
     }
 
-    public function getExpireDate($batch_no)
+    public function getExpireDate($batch_no, $pharmacy_id = null)
     {
+        if (!empty($pharmacy_id)) {
+            $this->db->where("pharmacy_id", $pharmacy_id);
+        }
         $query = $this->db
             ->where("batch_no", $batch_no)
             ->get("medicine_batch_details");

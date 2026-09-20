@@ -3201,8 +3201,11 @@ class Pharmacy extends Admin_Controller
     public function getExpireDate()
     {        
         $batch_no         = $this->input->get_post('batch_no');
-        $result           = $this->pharmacy_model->getExpireDate($batch_no);
-        $result['expiry'] = $this->customlib->getMedicine_expire_month($result['expiry']);
+        $pharmacy_id      = $this->input->get_post('pharmacy_id');
+        $result           = $this->pharmacy_model->getExpireDate($batch_no, $pharmacy_id);
+        if ($result && !empty($result['expiry'])) {
+            $result['expiry'] = $this->customlib->getMedicine_expire_month($result['expiry']);
+        }
         echo json_encode($result);
     }
 
@@ -3336,6 +3339,9 @@ class Pharmacy extends Admin_Controller
             $id          = $this->input->post('pharmacy_id', TRUE);
             $inward_date = $this->input->post('inward_date', TRUE);
             $expiry_date = $this->input->post('expiry_date', TRUE);
+            $batch_no    = trim($this->input->post('batch_no', TRUE));
+            $packing_qty = $this->input->post('packing_qty', TRUE);
+            $medicine_batch_id = $this->input->post('medicine_batch_id', TRUE);
 
             $explore = explode("/", $expiry_date);
 
@@ -3346,29 +3352,59 @@ class Pharmacy extends Admin_Controller
             $month_number       = $this->convertMonthToNumber($month);
             $last_date_of_month = date("Y-m-t", strtotime($yearary . "-" . $month_number . "-01"));
             $insert_date        = $last_date_of_month;
-            $medicine_batch     = array(
+
+            // If medicine_batch_id was not selected, check if this batch already exists for this medicine
+            if (empty($medicine_batch_id)) {
+                $existing_batch = $this->pharmacy_model->getExpireDate($batch_no, $id);
+                if (!empty($existing_batch)) {
+                    $medicine_batch_id = $existing_batch['id'];
+                }
+            }
+
+            if (!empty($medicine_batch_id)) {
+                // Existing batch: increment available_quantity
+                $current_batch = $this->pharmacy_model->getsingleMedicineBatchdetails($medicine_batch_id);
+                $current_available_qty = (!empty($current_batch) && isset($current_batch['available_quantity'])) ? (float)$current_batch['available_quantity'] : 0;
+                $new_available_quantity = $current_available_qty + (float)$packing_qty;
+
+                $update_data = array(
+                    'id'                 => $medicine_batch_id,
+                    'available_quantity' => $new_available_quantity
+                );
+                $this->pharmacy_model->updateMedicineBatch($update_data);
+                $final_batch_detail_id = $medicine_batch_id;
+            } else {
+                // New batch: insert a new batch in medicine_batch_details
+                $new_batch = array(
+                    'pharmacy_id'           => $id,
+                    'expiry'                => $insert_date,
+                    'inward_date'           => $this->customlib->dateFormatToYYYYMMDD($inward_date) . ' ' . date('H:i:s'),
+                    'batch_no'              => $batch_no,
+                    'packing_qty'           => '1',
+                    'purchase_rate_packing' => '0',
+                    'quantity'              => $packing_qty,
+                    'mrp'                   => 0,
+                    'purchase_price'        => 0,
+                    'tax'                   => 0,
+                    'sale_rate'             => 0,
+                    'batch_amount'          => 0,
+                    'amount'                => 0,
+                    'available_quantity'    => $packing_qty,
+                );
+                $final_batch_detail_id = $this->pharmacy_model->medicineDetail($new_batch);
+            }
+
+            $medicine_extra_stock = array(
                 'pharmacy_id'               => $id,
-                'medicine_batch_details_id' => $this->input->post('medicine_batch_id', TRUE),
+                'medicine_batch_details_id' => $final_batch_detail_id,
                 'expiry_date'               => $insert_date,
                 'inward_date'               => $this->customlib->dateFormatToYYYYMMDD($inward_date),
-                'batch_no'                  => $this->input->post('batch_no', TRUE),
-                'quantity'                  => $this->input->post('packing_qty', TRUE),
+                'batch_no'                  => $batch_no,
+                'quantity'                  => $packing_qty,
                 'note'                      => $this->input->post('note', TRUE),
             );
 
-            $batch_qty   = $this->input->post('available_quantity', TRUE);
-            $packing_qty = $this->input->post('packing_qty', TRUE);
-
-            if (!empty($batch_qty)) {
-                $available_quantity = $batch_qty + $packing_qty;
-            } else {
-                $available_quantity = $packing_qty;
-            }
-
-            $update_data = array('id' => $this->input->post('medicine_batch_id', TRUE), 'available_quantity' => $available_quantity);
-
-            $this->pharmacy_model->addExtraStock($medicine_batch);
-            $this->pharmacy_model->updateMedicineBatch($update_data);
+            $this->pharmacy_model->addExtraStock($medicine_extra_stock);
 
             $array = array('status' => 'success', 'error' => '', 'message' => $this->lang->line('success_message'));
         }
