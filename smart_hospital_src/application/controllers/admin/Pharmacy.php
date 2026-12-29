@@ -2423,12 +2423,19 @@ class Pharmacy extends Admin_Controller
                 $batch_no             = $this->input->post('batch_no', TRUE);
                 $batch_amount         = $this->input->post('batch_amount', TRUE);
                 $mrp                  = $this->input->post('mrp', TRUE);
+                $purchase_date        = $this->input->post('purchase_date', TRUE);
                 $sale_rate            = $this->input->post('sale_rate', TRUE);
                 $packing_qty          = $this->input->post('packing_qty', TRUE);
+                $stripe_qty           = $this->input->post('stripe_qty', TRUE);
                 $quantity             = $this->input->post('quantity', TRUE);
                 $purchase_price       = $this->input->post('purchase_price', TRUE);
+                $free_qty             = $this->input->post('free_qty', TRUE);
                 $amount               = $this->input->post('amount', TRUE);
                 $tax                  = $this->input->post('purchase_tax', TRUE);
+
+                $has_purchase_date = $this->db->field_exists('purchase_date', 'medicine_batch_details');
+                $has_stripe_qty    = $this->db->field_exists('stripe_qty', 'medicine_batch_details');
+                $has_free_qty      = $this->db->field_exists('free_qty', 'medicine_batch_details');
 
                 $data1 = array();
                 $j     = 0;
@@ -2462,6 +2469,15 @@ class Pharmacy extends Admin_Controller
                         'tax'                    => $tax[$j],
                         'amount'                 => $amount[$j],
                     );
+                    if ($has_purchase_date) {
+                        $details['purchase_date'] = !empty($purchase_date[$j]) ? $this->customlib->dateFormatToYYYYMMDD($purchase_date[$j]) : null;
+                    }
+                    if ($has_stripe_qty) {
+                        $details['stripe_qty'] = !empty($stripe_qty[$j]) ? (int) $stripe_qty[$j] : 0;
+                    }
+                    if ($has_free_qty) {
+                        $details['free_qty'] = !empty($free_qty[$j]) ? (int) $free_qty[$j] : 0;
+                    }
                     $data1[] = $details;
 
                     $medicine_data         = $this->notificationsetting_model->getmedicineDetails($medicine_name[$j]);
@@ -2597,15 +2613,23 @@ class Pharmacy extends Admin_Controller
                 $batch_no             = $this->input->post('batch_no', TRUE);
                 $batch_amount         = $this->input->post('batch_amount', TRUE);
                 $mrp                  = $this->input->post('mrp', TRUE);
+                $purchase_date        = $this->input->post('purchase_date', TRUE);
                 $sale_rate            = $this->input->post('sale_rate', TRUE);
                 $packing_qty          = $this->input->post('packing_qty', TRUE);
+                $stripe_qty           = $this->input->post('stripe_qty', TRUE);
                 $quantity             = $this->input->post('quantity', TRUE);
                 $total_quantity       = $this->input->post('available_quantity', TRUE);
                 $amount               = $this->input->post('amount', TRUE);
                 $purchase_price       = $this->input->post('purchase_price', TRUE);
+                $free_qty             = $this->input->post('free_qty', TRUE);
                 $data_array1          = array();
                 $bill_date1           = $this->input->post("date", TRUE);
                 $tax                  = $this->input->post("purchase_tax", TRUE);
+
+                $has_purchase_date = $this->db->field_exists('purchase_date', 'medicine_batch_details');
+                $has_stripe_qty    = $this->db->field_exists('stripe_qty', 'medicine_batch_details');
+                $has_free_qty      = $this->db->field_exists('free_qty', 'medicine_batch_details');
+
                 $j                    = 0;
                 foreach ($medicine_category_id as $key => $value) {
                     $expdate = $expiry_date[$j];
@@ -2634,6 +2658,15 @@ class Pharmacy extends Admin_Controller
                             'amount'                 => $amount[$j],
                             'tax'                    => $tax[$j],
                         );
+                        if ($has_purchase_date) {
+                            $add_data['purchase_date'] = !empty($purchase_date[$j]) ? $this->customlib->dateFormatToYYYYMMDD($purchase_date[$j]) : null;
+                        }
+                        if ($has_stripe_qty) {
+                            $add_data['stripe_qty'] = !empty($stripe_qty[$j]) ? (int) $stripe_qty[$j] : 0;
+                        }
+                        if ($has_free_qty) {
+                            $add_data['free_qty'] = !empty($free_qty[$j]) ? (int) $free_qty[$j] : 0;
+                        }
                         $data_array[] = $add_data;
                     } else {
 
@@ -2654,6 +2687,15 @@ class Pharmacy extends Admin_Controller
                             'amount'                 => $amount[$j],
                             'tax'                    => $tax[$j],
                         );
+                        if ($has_purchase_date) {
+                            $detail['purchase_date'] = !empty($purchase_date[$j]) ? $this->customlib->dateFormatToYYYYMMDD($purchase_date[$j]) : null;
+                        }
+                        if ($has_stripe_qty) {
+                            $detail['stripe_qty'] = !empty($stripe_qty[$j]) ? (int) $stripe_qty[$j] : 0;
+                        }
+                        if ($has_free_qty) {
+                            $detail['free_qty'] = !empty($free_qty[$j]) ? (int) $free_qty[$j] : 0;
+                        }
 
                         $this->pharmacy_model->updateMedicineBatchDetail($detail);
                     }

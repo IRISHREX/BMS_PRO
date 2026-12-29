@@ -33,3 +33,12 @@
   - Diffed the extracted files against `smart_hospital_src/`: found `setup.php`, `database/hospitalData.sql`, runtime-generated `uploads/`/`captcha_images/`, and environment-specific `application/config/database.php`.
   - Copied `setup.php` and `database/hospitalData.sql` into `smart_hospital_src/` while preserving local `application/config/database.php`.
 - **Resolution**: Latest code from SSH (`setup.php` and `database/hospitalData.sql`) is synced into `smart_hospital_src/`, `TASK.md` and `MEMORY.md` are updated, and changes are committed and pushed to Git.
+
+## 5. Pharmacy Purchase: Purchase Date, Stripe Qty, Free Qty & Auto-Calculation (2026-12-29)
+- **Title**: Add `Purchase Date` (after MRP), `Stripe Qty` (after Packing Qty), and `Free Qty` (before Tax) to `/admin/pharmacy/purchase`, make `Quantity` readonly with formula `(Packing Qty * Stripe Qty) + Free Qty`, exclude `Free Qty` from `Amount`, and persist/display in DB, Edit, and Print views.
+- **Steps Taken**:
+  - Added `purchase_date` (`DATE NULL`), `stripe_qty` (`INT NOT NULL DEFAULT 0`), and `free_qty` (`INT NOT NULL DEFAULT 0`) columns to `new_schema.medicine_batch_details`.
+  - Updated `purchase.php` and `editSupplierBill.php` with the 3 new inputs, `readonly` `Quantity`, and updated `update_amount()` / `multiply()` formulas (`quantity = packing_qty * stripe_qty + free_qty`, `amount` billed on `packing_qty * stripe_qty` only).
+  - Updated `Pharmacy::addBillSupplier()` and `Pharmacy::updateSupplierBill()` to save `purchase_date`, `stripe_qty`, and `free_qty` (guarded with `field_exists`).
+  - Updated `printPurchase.php` and `printSupplierBill.php` to display the 3 new columns and verified all 5 PHP files with `php -l`.
+- **Resolution**: Implemented, syntax-checked, and pushed to Git.

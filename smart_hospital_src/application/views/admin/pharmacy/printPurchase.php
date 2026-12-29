@@ -164,10 +164,13 @@ $has_net          = !empty($result['net_amount']);
                                 <th class="text-nowrap"><?php echo $this->lang->line('batch_no'); ?></th>
                                 <th class="text-nowrap"><?php echo $this->lang->line('expiry_month'); ?></th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('mrp'); ?> (<?php echo $currency_symbol; ?>)</th>
+                                <th class="text-nowrap"><?php echo $this->lang->line('purchase_date'); ?></th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('batch_amount'); ?> (<?php echo $currency_symbol; ?>)</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('sale_price'); ?> (<?php echo $currency_symbol; ?>)</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('packing_qty'); ?></th>
+                                <th class="text-end text-nowrap">Stripe Qty</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('quantity'); ?></th>
+                                <th class="text-end text-nowrap">Free Qty</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('tax'); ?> (%)</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('purchase_price'); ?> (<?php echo $currency_symbol; ?>)</th>
                                 <th class="text-end text-nowrap"><?php echo $this->lang->line('amount'); ?> (<?php echo $currency_symbol; ?>)</th>
@@ -181,13 +184,16 @@ $has_net          = !empty($result['net_amount']);
                                 <td><?php echo html_escape($bill['batch_no']); ?></td>
                                 <td><?php echo $this->customlib->getMedicine_expire_month($bill['expiry']); ?></td>
                                 <td class="text-end"><?php echo $bill['mrp']; ?></td>
+                                <td><?php echo !empty($bill['purchase_date']) ? $this->customlib->YYYYMMDDTodateFormat($bill['purchase_date']) : '—'; ?></td>
                                 <td class="text-end"><?php echo $bill['batch_amount']; ?></td>
                                 <td class="text-end">
                                     <input type="text" name="salerate[]" class="form-control form-control-sm text-end sh-summary-input" value="<?php echo number_format($bill['sale_rate'], 2); ?>">
                                     <input type="hidden" name="id[]" value="<?php echo $bill['id']; ?>">
                                 </td>
                                 <td class="text-end"><?php echo $bill['packing_qty']; ?></td>
+                                <td class="text-end"><?php echo isset($bill['stripe_qty']) ? $bill['stripe_qty'] : 0; ?></td>
                                 <td class="text-end"><?php echo $bill['quantity']; ?></td>
+                                <td class="text-end"><?php echo isset($bill['free_qty']) ? $bill['free_qty'] : 0; ?></td>
                                 <td class="text-end"><?php echo $bill['tax']; ?></td>
                                 <td class="text-end"><?php echo number_format($bill['purchase_price'], 2); ?></td>
                                 <td class="text-end"><?php echo number_format($bill['amount'], 2); ?></td>

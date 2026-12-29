@@ -103,10 +103,13 @@ include(APPPATH . 'views/admin/shared/_print_css.php');
                             <th><?php echo $this->lang->line('batch_no'); ?></th>
                             <th><?php echo $this->lang->line('expiry_month'); ?></th>
                             <th class="sh-text-right"><?php echo $this->lang->line('mrp'); ?> (<?php echo $currency_symbol; ?>)</th>
+                            <th><?php echo $this->lang->line('purchase_date'); ?></th>
                             <th class="sh-text-right"><?php echo $this->lang->line('batch_amount'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('sale_price'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('packing_qty'); ?></th>
+                            <th class="sh-text-right">Stripe Qty</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('quantity'); ?></th>
+                            <th class="sh-text-right">Free Qty</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('tax'); ?> (%)</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('purchase_price'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="sh-text-right"><?php echo $this->lang->line('amount'); ?> (<?php echo $currency_symbol; ?>)</th>
@@ -120,10 +123,13 @@ include(APPPATH . 'views/admin/shared/_print_css.php');
                             <td><?php echo html_escape($bill['batch_no']); ?></td>
                             <td><?php echo $this->customlib->getMedicine_expire_month($bill['expiry']); ?></td>
                             <td class="sh-text-right"><?php echo $bill['mrp']; ?></td>
+                            <td><?php echo !empty($bill['purchase_date']) ? $this->customlib->YYYYMMDDTodateFormat($bill['purchase_date']) : '-'; ?></td>
                             <td class="sh-text-right"><?php echo $bill['batch_amount']; ?></td>
                             <td class="sh-text-right"><?php echo number_format($bill['sale_rate'], 2); ?></td>
                             <td class="sh-text-right"><?php echo $bill['packing_qty']; ?></td>
+                            <td class="sh-text-right"><?php echo isset($bill['stripe_qty']) ? $bill['stripe_qty'] : 0; ?></td>
                             <td class="sh-text-right"><?php echo $bill['quantity']; ?></td>
+                            <td class="sh-text-right"><?php echo isset($bill['free_qty']) ? $bill['free_qty'] : 0; ?></td>
                             <td class="sh-text-right"><?php echo $bill['tax']; ?></td>
                             <td class="sh-text-right"><?php echo number_format($bill['purchase_price'], 2); ?></td>
                             <td class="sh-text-right"><?php echo number_format($bill['amount'], 2); ?></td>
@@ -132,19 +138,19 @@ include(APPPATH . 'views/admin/shared/_print_css.php');
                     </tbody>
                     <tfoot>
                         <tr class="sh-row-first">
-                            <td colspan="11"><?php echo $this->lang->line('total'); ?> (<?php echo $currency_symbol; ?>)</td>
+                            <td colspan="14"><?php echo $this->lang->line('total'); ?> (<?php echo $currency_symbol; ?>)</td>
                             <td><?php echo number_format($tot, 2); ?></td>
                         </tr>
                         <tr>
-                            <td colspan="11"><?php echo $this->lang->line('discount'); ?> (<?php echo $currency_symbol; ?>) <?php echo '(' . ($tot > 0 ? amountFormat(($disc * 100) / $tot) : 0) . '%)'; ?></td>
+                            <td colspan="14"><?php echo $this->lang->line('discount'); ?> (<?php echo $currency_symbol; ?>) <?php echo '(' . ($tot > 0 ? amountFormat(($disc * 100) / $tot) : 0) . '%)'; ?></td>
                             <td><?php echo number_format($disc, 2); ?></td>
                         </tr>
                         <tr>
-                            <td colspan="11"><?php echo $this->lang->line('tax'); ?> (<?php echo $currency_symbol; ?>) <?php echo '(' . ($base > 0 ? amountFormat(($tax * 100) / $base) : 0) . '%)'; ?></td>
+                            <td colspan="14"><?php echo $this->lang->line('tax'); ?> (<?php echo $currency_symbol; ?>) <?php echo '(' . ($base > 0 ? amountFormat(($tax * 100) / $base) : 0) . '%)'; ?></td>
                             <td><?php echo number_format($tax, 2); ?></td>
                         </tr>
                         <tr class="sh-row-total">
-                            <td colspan="11"><?php echo $this->lang->line('net_amount'); ?> (<?php echo $currency_symbol; ?>)</td>
+                            <td colspan="14"><?php echo $this->lang->line('net_amount'); ?> (<?php echo $currency_symbol; ?>)</td>
                             <td><?php echo number_format($net, 2); ?></td>
                         </tr>
                     </tfoot>

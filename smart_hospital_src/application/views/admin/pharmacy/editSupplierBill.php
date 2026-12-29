@@ -141,10 +141,13 @@ $genderList = $this->customlib->getGender();
                                     <th><?php echo $this->lang->line('batch_no'); ?><small class="req"> *</small></th>
                                     <th><?php echo $this->lang->line('expiry_date'); ?><small class="req"> *</small></th>
                                     <th><?php echo $this->lang->line('mrp') . " (" . $currency_symbol . ")"; ?><small class="req"> *</small></th>
+                                    <th><?php echo $this->lang->line('purchase_date'); ?></th>
                                     <th><?php echo $this->lang->line('sale_price') . " (" . $currency_symbol . ")"; ?><small class="req"> *</small></th>
                                     <th><?php echo $this->lang->line('packing_qty'); ?></th>
+                                    <th>Stripe Qty</th>
                                     <th class="text-end"><?php echo $this->lang->line('quantity'); ?><small class="req"> *</small></th>
                                     <th class="text-end"><?php echo $this->lang->line('purchase_price') . " (" . $currency_symbol . ")"; ?><small class="req"> *</small></th>
+                                    <th class="text-end">Free Qty</th>
                                     <th class="text-end"><?php echo $this->lang->line('tax'); ?><small class="req"> *</small></th>
                                     <th class="text-end"><?php echo $this->lang->line('discount'); ?></th>
                                     <th class="text-end"><?php echo $this->lang->line('amount') . " (" . $currency_symbol . ")"; ?><small class="req"> *</small></th>
@@ -186,20 +189,29 @@ $genderList = $this->customlib->getGender();
                                         <span class="text-danger"><?php echo form_error('mrp[]'); ?></span>
                                     </td>
                                     <td>
+                                        <input type="text" name="purchase_date[]" id="purchase_date_edit<?php echo $i ?>" class="form-control date purchase_date" value="<?php echo !empty($value['purchase_date']) ? $this->customlib->YYYYMMDDTodateFormat($value['purchase_date']) : ''; ?>" autocomplete="off">
+                                    </td>
+                                    <td>
                                         <input type="text" name="sale_rate[]" id="sale_rate_edit<?php echo $i ?>" class="form-control" value="<?php echo $value['sale_rate']; ?>">
                                         <span class="text-danger"><?php echo form_error('sale_rate[]'); ?></span>
                                     </td>
                                     <td>
-                                        <input type="text" name="packing_qty[]" id="packing_qty_edit<?php echo $i ?>" class="form-control" value="<?php echo $value['packing_qty']; ?>">
+                                        <input type="number" min="0" step="1" name="packing_qty[]" id="packing_qty_edit<?php echo $i ?>" class="form-control packing_qty" value="<?php echo $value['packing_qty']; ?>">
                                     </td>
                                     <td>
-                                        <input type="text" name="quantity[]" onchange="multiply(<?php echo $i ?>)" onfocus="geteditQuantity(<?php echo $i ?>)" value="<?php echo $value['quantity']; ?>" id="quantity_edit<?php echo $i ?>" class="form-control text-end quantity">
+                                        <input type="number" min="0" step="1" name="stripe_qty[]" id="stripe_qty_edit<?php echo $i ?>" class="form-control stripe_qty" value="<?php echo isset($value['stripe_qty']) ? $value['stripe_qty'] : 0; ?>">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="quantity[]" onchange="multiply(<?php echo $i ?>)" onfocus="geteditQuantity(<?php echo $i ?>)" value="<?php echo $value['quantity']; ?>" id="quantity_edit<?php echo $i ?>" class="form-control text-end quantity" readonly>
                                         <input type="hidden" name="medicine_batch_id[]" id="medicine_batch_id<?php echo $i ?>">
                                         <input type="hidden" name="bill_detail_id[]" value="<?php echo $value["id"] ?>">
                                     </td>
                                     <td class="text-end">
                                         <input type="text" name="purchase_price[]" onchange="multiply(<?php echo $i ?>)" id="purchase_price_edit<?php echo $i ?>" class="form-control text-end purchase_price" value="<?php echo $value['purchase_price']; ?>">
                                         <span class="text-danger"><?php echo form_error('purchase_price[]'); ?></span>
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" step="1" name="free_qty[]" id="free_qty_edit<?php echo $i ?>" class="form-control text-end free_qty" value="<?php echo isset($value['free_qty']) ? $value['free_qty'] : 0; ?>">
                                     </td>
                                     <td class="text-end">
                                         <div class="input-group">
@@ -286,10 +298,15 @@ $genderList = $this->customlib->getGender();
 
 <script type="text/javascript">
     function multiply(id) {
-        var quantity = parseFloat($('#quantity_edit' + id).val()) || 0;       
+        var packing_qty = parseFloat($('#packing_qty_edit' + id).val()) || 0;
+        var stripe_qty = parseFloat($('#stripe_qty_edit' + id).val()) || 0;
+        var free_qty = parseFloat($('#free_qty_edit' + id).val()) || 0;
+        var paid_qty = packing_qty * stripe_qty;
+        var quantity = paid_qty + free_qty;
+        $('#quantity_edit' + id).val(quantity);
         var purchase_price = parseFloat($('#purchase_price_edit' + id).val()) || 0;
         var purchase_discount = parseFloat($('#purchase_discount_edit' + id).val()) || 0;
-        var item_subtotal = quantity * purchase_price;
+        var item_subtotal = paid_qty * purchase_price;
         var row_discount_amt = (item_subtotal * purchase_discount) / 100;
         var amount = item_subtotal - row_discount_amt;
         if (isNaN(amount) || amount < 0) amount = 0;
@@ -324,10 +341,13 @@ $genderList = $this->customlib->getGender();
             "<td><input type='text' id='batch_edit_no" + id + "' name='batch_no[]' class='form-control batch_no'></td>" +
             "<td><input type='text' id='edit_expiry_date" + id + "' name='expiry_date[]' class='form-control expires_date'></td>" +
             "<td><input type='text' id='mrp_edit_more" + id + "' name='mrp[]' class='form-control mrp'></td>" +
+            "<td><input type='text' id='purchase_date_edit" + id + "' name='purchase_date[]' class='form-control date purchase_date' autocomplete='off'></td>" +
             "<td><input type='text' id='sale_rate_edit" + id + "' name='sale_rate[]' class='form-control sale_rate'></td>" +
-            "<td><input type='text' id='packing_qty_edit" + id + "' name='packing_qty[]' class='form-control packing_qty'></td>" +
-            "<td><div class='input-group'><input type='text' name='quantity[]' onchange='multiply(" + id + ")' onfocus='geteditQuantity(" + id + ")' id='quantity_edit" + id + "' class='form-control text-end quantity'></div><input type='hidden' name='available_quantity[]' id='available_edit_quantity" + id + "'><input type=hidden class=form-control value='0' name='bill_detail_id[]'  /><input type='hidden' name='medicine_batch_id[]' id='medicine_batch_id" + id + "'></td>" +
+            "<td><input type='number' min='0' step='1' id='packing_qty_edit" + id + "' name='packing_qty[]' class='form-control packing_qty'></td>" +
+            "<td><input type='number' min='0' step='1' id='stripe_qty_edit" + id + "' name='stripe_qty[]' class='form-control stripe_qty'></td>" +
+            "<td><div class='input-group'><input type='text' name='quantity[]' onchange='multiply(" + id + ")' onfocus='geteditQuantity(" + id + ")' id='quantity_edit" + id + "' class='form-control text-end quantity' readonly></div><input type='hidden' name='available_quantity[]' id='available_edit_quantity" + id + "'><input type=hidden class=form-control value='0' name='bill_detail_id[]'  /><input type='hidden' name='medicine_batch_id[]' id='medicine_batch_id" + id + "'></td>" +
             "<td><input type='text' name='purchase_price[]' onchange='multiply(" + id + ")' id='purchase_price_edit" + id + "' class='form-control text-end purchase_price'></td>" +
+            "<td><input type='number' min='0' step='1' id='free_qty_edit" + id + "' name='free_qty[]' class='form-control text-end free_qty'></td>" +
             "<td><div class='input-group'><input type='text' class='form-control right-border-none purchase_tax' name='purchase_tax[]' id='purchase_tax_edit" + id + "' autocomplete='off'><span class='input-group-text'>%</span></div></td>" +
             "<td><div class='input-group'><input type='text' class='form-control right-border-none purchase_discount' name='purchase_discount[]' id='purchase_discount_edit" + id + "' autocomplete='off'><span class='input-group-text'>%</span></div></td>" +
             "<td width='10%'><input type='text' name='amount[]' id='amount_edit" + id + "' class='form-control text-end amount' readonly></td>";
