@@ -24,3 +24,12 @@
   - Added Section 3 (`Git Workflow`) to `AGENT.md` specifying `git pull` before new tasks and proper commit + `git push` after task completion.
   - Updated `TASK.md` and `MEMORY.md` to track the rule addition.
 - **Resolution**: `AGENT.md`, `TASK.md`, and `MEMORY.md` are updated with the Git workflow rule.
+
+## 4. Fetch latest code from SSH (2026-12-29)
+- **Title**: Fetch the latest code from the Hostinger SSH server (`u832627210@147.93.17.56:65002`, `domains/mkinfotrack.com/public_html/hospital`).
+- **Steps Taken**:
+  - Ran `git pull` before starting the task.
+  - Connected via Python `paramiko` over SSH/SFTP, archived the remote `hospital/` directory (excluding `application/third_party`, cache, and logs), and downloaded it in chunks.
+  - Diffed the extracted files against `smart_hospital_src/`: found `setup.php`, `database/hospitalData.sql`, runtime-generated `uploads/`/`captcha_images/`, and environment-specific `application/config/database.php`.
+  - Copied `setup.php` and `database/hospitalData.sql` into `smart_hospital_src/` while preserving local `application/config/database.php`.
+- **Resolution**: Latest code from SSH (`setup.php` and `database/hospitalData.sql`) is synced into `smart_hospital_src/`, `TASK.md` and `MEMORY.md` are updated, and changes are committed and pushed to Git.
