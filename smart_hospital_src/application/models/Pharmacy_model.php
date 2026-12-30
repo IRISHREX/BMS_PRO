@@ -2386,7 +2386,7 @@ class Pharmacy_model extends MY_Model
         if ($bill_id > 0) {
             // Fetch old net_amount BEFORE update (required to calculate exact refund amount)
             $old_bill = $this->db
-                ->select("net_amount, discount_percentage, tax_percentage")
+                ->select("net_amount, total, discount, discount_percentage, tax_percentage")
                 ->where("id", $bill_id)
                 ->get("pharmacy_bill_basic")
                 ->row_array();
@@ -2444,6 +2444,9 @@ class Pharmacy_model extends MY_Model
             $disc_pct = !empty($old_bill["discount_percentage"])
                 ? (float) $old_bill["discount_percentage"]
                 : 0;
+            if ($disc_pct <= 0 && !empty($old_bill["discount"]) && !empty($old_bill["total"]) && (float)$old_bill["total"] > 0) {
+                $disc_pct = ((float)$old_bill["discount"] / (float)$old_bill["total"]) * 100;
+            }
             $new_total = 0;
             $new_tax = 0;
             foreach ($remaining as $row) {

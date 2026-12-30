@@ -1596,7 +1596,13 @@ function sr_loadBill() {
             }
             // Store original bill id + prefill discount from original bill
             $('#sr_pharmacy_bill_basic_id').val(bill.id);
-            $('#sr_discount_percent').val(bill.discount_percentage > 0 ? bill.discount_percentage : '');
+            var disc_pct = 0;
+            if (bill.discount_percentage > 0) {
+                disc_pct = parseFloat(bill.discount_percentage);
+            } else if (bill.discount > 0 && bill.total > 0) {
+                disc_pct = (parseFloat(bill.discount) / parseFloat(bill.total)) * 100;
+            }
+            $('#sr_discount_percent').val(disc_pct > 0 ? disc_pct.toFixed(2) : '');
 
             // Clear existing rows, rebuild from bill items
             $('#saleReturnModal').find('.srProducts tbody').empty();
@@ -1623,7 +1629,7 @@ function sr_loadBill() {
                     '<td><input type="text" name="sr_quantity_' + rid + '" id="sr_quantity' + rid + '" class="form-control form-control-sm text-end sr_qty sr-qty-input" value="0"></td>' +
                     '<td><input type="text" name="sr_sale_price_' + rid + '" id="sr_sale_price' + rid + '" class="form-control form-control-sm text-end sr_price sr-readonly-input" value="' + item.sale_price + '" readonly></td>' +
                     '<td><input type="hidden" class="sr_medicine_tax" name="sr_tax_' + rid + '" id="sr_tax' + rid + '" value="0"><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_discount" name="sr_mdiscount_' + rid + '" id="sr_mdiscount' + rid + '" value="' + (item.discount || 0) + '"><span class="input-group-text">%</span></div></td>' +
-                    '<td><input type="text" name="sr_amount_' + rid + '" id="sr_amount' + rid + '" class="form-control form-control-sm text-end sr_subtot sr-readonly-input" value="' + item.amount + '" readonly></td>' +
+                    '<td><input type="text" name="sr_amount_' + rid + '" id="sr_amount' + rid + '" class="form-control form-control-sm text-end sr_subtot sr-readonly-input" value="0.00" readonly></td>' +
                     '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger sr_delete_row" data-row-id="' + rid + '" data-bs-toggle="tooltip" title="<?= $this->lang->line('remove') ?>"><i class="fa fa-times"></i></button></td>' +
                     '</tr>';
                 $('#saleReturnModal').find('.srProducts tbody').append(row);
