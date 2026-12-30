@@ -413,10 +413,14 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                             btns += '<button type="button" class="btn btn-warning" onclick="printRadioBill(' + res.radio_bill_id + ')"><i class="fas fa-microscope me-1"></i> Print Radiology Bill</button>';
                         }
                         $('#cb_print_buttons').html(btns);
+                        var modalEl = document.getElementById('cbPrintModal');
+                        var modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
                         if (shouldPrintAfterSave) {
-                            printCombinedBill(res.patho_bill_id || 0, res.radio_bill_id || 0);
+                            $(modalEl).one('shown.bs.modal', function() {
+                                printCombinedBill(res.patho_bill_id || 0, res.radio_bill_id || 0);
+                            });
                         }
-                        new bootstrap.Modal(document.getElementById('cbPrintModal')).show();
+                        modalInstance.show();
                     }
                 },
                 error: function() {
@@ -443,7 +447,7 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
 
     window.printPathoBill = function(id) {
         $.ajax({
-            url: base_url + 'admin/pathology/getBillDetails',
+            url: base_url + 'admin/pathology/getBillDetails?print=1',
             type: 'POST',
             data: { id: id, print: 1 },
             dataType: 'json',

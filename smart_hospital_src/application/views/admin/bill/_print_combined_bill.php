@@ -118,8 +118,8 @@ $tax_pct      = ($tax_denom > 0) ? ($total_tax * 100 / $tax_denom) : 0;
                         <thead>
                             <tr>
                                 <th style="width:5%">#</th>
-                                <th style="width:16%">Department</th>
                                 <th style="width:37%"><?php echo $this->lang->line('test_name'); ?></th>
+                                <th style="width:16%">Department</th>
                                 <th style="width:15%" class="text-end"><?php echo $this->lang->line('report_date'); ?></th>
                                 <th style="width:12%" class="text-end"><?php echo $this->lang->line('tax'); ?></th>
                                 <th style="width:15%" class="sh-text-right"><?php echo $this->lang->line('amount') . ' (' . $currency_symbol . ')'; ?></th>
@@ -135,13 +135,13 @@ $tax_pct      = ($tax_denom > 0) ? ($total_tax * 100 / $tax_denom) : 0;
                             ?>
                             <tr>
                                 <td style="font-size:9.5px;"><?php echo $row_no++; ?></td>
-                                <td style="font-size:9.5px;">Pathology</td>
                                 <td style="font-size:9.5px;">
                                     <?php echo html_escape($rv->test_name ?: '-'); ?>
                                     <?php if (!empty($rv->short_name)) { ?>
                                         <span style="font-size:8.5px; color:#64748b;">(<?php echo html_escape($rv->short_name); ?>)</span>
                                     <?php } ?>
                                 </td>
+                                <td style="font-size:9.5px;">Pathology</td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo !empty($rv->reporting_date) ? $this->customlib->YYYYMMDDTodateFormat($rv->reporting_date) : '-'; ?></td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo ($rv->tax_percentage > 0) ? (amountFormat($t_amt) . ' (' . $rv->tax_percentage . '%)') : '-'; ?></td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo amountFormat($rv->apply_charge); ?></td>
@@ -156,13 +156,13 @@ $tax_pct      = ($tax_denom > 0) ? ($total_tax * 100 / $tax_denom) : 0;
                             ?>
                             <tr>
                                 <td style="font-size:9.5px;"><?php echo $row_no++; ?></td>
-                                <td style="font-size:9.5px;">Radiology</td>
                                 <td style="font-size:9.5px;">
                                     <?php echo html_escape($rv->test_name ?: '-'); ?>
                                     <?php if (!empty($rv->short_name)) { ?>
                                         <span style="font-size:8.5px; color:#64748b;">(<?php echo html_escape($rv->short_name); ?>)</span>
                                     <?php } ?>
                                 </td>
+                                <td style="font-size:9.5px;">Radiology</td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo !empty($rv->reporting_date) ? $this->customlib->YYYYMMDDTodateFormat($rv->reporting_date) : '-'; ?></td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo ($rv->tax_percentage > 0) ? (amountFormat($t_amt) . ' (' . $rv->tax_percentage . '%)') : '-'; ?></td>
                                 <td class="sh-text-right" style="font-size:9.5px;"><?php echo amountFormat($rv->apply_charge); ?></td>
