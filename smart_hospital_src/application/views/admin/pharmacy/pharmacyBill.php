@@ -1396,35 +1396,43 @@ $(document).on('click', '.sr_openbtn', function () {
 // Recalculate totals — mirrors original update_amount() exactly:
 // Net Amount = (Σ(Rate×Qty − Item Disc) − Gross Discount) + Tax
 // Tax is calculated on (subTotal − gross discount), i.e. AFTER all discounts
+var sr_orig_bill_total    = 0;
+var sr_orig_bill_discount = 0;
+var sr_discount_mode      = 'percent';
+
 function sr_update_amount() {
     var discount_percent = parseFloat($('#saleReturnModal').find('.sr_discount_percent').val()) || 0;
-    var grandTotal      = 0;
-    var total_tax_amount = 0;
+    var grandTotal       = 0;
 
     $('#saleReturnModal').find('.srProducts tbody tr').each(function () {
-        var $row         = $(this);
-        var qty          = parseInt($row.find('.sr_qty').val(), 10)         || 0;
-        var price        = parseFloat($row.find('.sr_price').val())         || 0;
-        var item_disc    = parseFloat($row.find('.sr_medicine_discount').val()) || 0;
-        var tax_pct      = parseFloat($row.find('.sr_medicine_tax').val())  || 0;
+        var $row      = $(this);
+        var qty       = parseInt($row.find('.sr_qty').val(), 10) || 0;
+        var price     = parseFloat($row.find('.sr_price').val()) || 0;
+        var item_disc = parseFloat($row.find('.sr_medicine_discount').val()) || 0;
 
-        var disc_amt     = isNaN(price * item_disc / 100) ? 0 : (price * item_disc / 100);
-        var subTotal     = qty * (price - disc_amt);
+        var disc_amt  = isNaN(price * item_disc / 100) ? 0 : (price * item_disc / 100);
+        var subTotal  = qty * (price - disc_amt);
 
         if (!isNaN(subTotal)) {
             $row.find('.sr_subtot').val(subTotal.toFixed(2));
-            // gross discount portion for this row (used only for tax base)
-            var row_gross_disc = isNaN(subTotal * discount_percent / 100) ? 0 : (subTotal * discount_percent / 100);
-            var tax_amount     = ((subTotal - row_gross_disc) * tax_pct) / 100;
-            total_tax_amount  += isNaN(tax_amount) ? 0 : tax_amount;
-            grandTotal        += isNaN(subTotal)   ? 0 : subTotal;
+            grandTotal += subTotal;
         } else {
             $row.find('.sr_subtot').val('0.00');
         }
     });
 
-    // final gross discount on grand total (tax excluded)
-    var discount   = isNaN(grandTotal * discount_percent / 100) ? 0 : (grandTotal * discount_percent / 100);
+    // Exact proportional flat discount when returning against an original bill with flat discount
+    // Prevents rounding errors like 1200 * 16.67% = 200.04 instead of 200.00
+    var discount = 0;
+    if (sr_discount_mode === 'bill_ratio' && sr_orig_bill_total > 0 && sr_orig_bill_discount > 0) {
+        discount = (grandTotal * sr_orig_bill_discount) / sr_orig_bill_total;
+        var eq_pct = (grandTotal > 0) ? ((discount / grandTotal) * 100) : ((sr_orig_bill_discount / sr_orig_bill_total) * 100);
+        $('#sr_discount_percent').val(eq_pct.toFixed(2));
+    } else {
+        discount = isNaN(grandTotal * discount_percent / 100) ? 0 : (grandTotal * discount_percent / 100);
+    }
+    if (discount > grandTotal) discount = grandTotal;
+    if (discount < 0) discount = 0;
     var net_amount = grandTotal - discount;
 
     $('#sr_total').val(grandTotal.toFixed(2));
@@ -1434,7 +1442,12 @@ function sr_update_amount() {
     $('#sr_payment_amount').val(net_amount.toFixed(2));
 }
 
-$(document).on('input keyup', '.sr_qty, .sr_medicine_discount, .sr_discount_percent', function () {
+$(document).on('input keyup', '.sr_discount_percent', function () {
+    sr_discount_mode = 'percent';
+    sr_update_amount();
+});
+
+$(document).on('input keyup', '.sr_qty, .sr_medicine_discount', function () {
     sr_update_amount();
 });
 
@@ -1594,13 +1607,19 @@ function sr_loadBill() {
                 var opt = new Option(bill.patient_name + ' (' + bill.patient_id + ')', bill.patient_id, true, true);
                 $('#sr_patient_id').empty().append(opt).trigger('change');
             }
-            // Store original bill id + prefill discount from original bill
+            // Store original bill id + exact discount ratio from original bill
             $('#sr_pharmacy_bill_basic_id').val(bill.id);
+            sr_orig_bill_total    = parseFloat(bill.total) || 0;
+            sr_orig_bill_discount = parseFloat(bill.discount) || 0;
             var disc_pct = 0;
-            if (bill.discount_percentage > 0) {
+            if (sr_orig_bill_total > 0 && sr_orig_bill_discount > 0) {
+                sr_discount_mode = 'bill_ratio';
+                disc_pct = (sr_orig_bill_discount / sr_orig_bill_total) * 100;
+            } else if (bill.discount_percentage > 0) {
+                sr_discount_mode = 'percent';
                 disc_pct = parseFloat(bill.discount_percentage);
-            } else if (bill.discount > 0 && bill.total > 0) {
-                disc_pct = (parseFloat(bill.discount) / parseFloat(bill.total)) * 100;
+            } else {
+                sr_discount_mode = 'percent';
             }
             $('#sr_discount_percent').val(disc_pct > 0 ? disc_pct.toFixed(2) : '');
 

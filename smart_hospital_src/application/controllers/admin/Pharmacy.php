@@ -2470,7 +2470,8 @@ class Pharmacy extends Admin_Controller
                         'amount'                 => $amount[$j],
                     );
                     if ($has_purchase_date) {
-                        $details['purchase_date'] = !empty($purchase_date[$j]) ? $this->customlib->dateFormatToYYYYMMDD($purchase_date[$j]) : null;
+                        $row_pdate = !empty($purchase_date[$j]) ? $purchase_date[$j] : $this->input->post('header_purchase_date', TRUE);
+                        $details['purchase_date'] = !empty($row_pdate) ? $this->customlib->dateFormatToYYYYMMDD($row_pdate) : null;
                     }
                     if ($has_stripe_qty) {
                         $details['stripe_qty'] = !empty($stripe_qty[$j]) ? (int) $stripe_qty[$j] : 0;

@@ -52,7 +52,8 @@ $genderList = $this->customlib->getGender();
                     </select>
                 </div>
                 <input name="invoice_no" id="invoice_no" type="text" value="" class="form-control sh-inp-180" placeholder="<?php echo $this->lang->line('bill_no'); ?>"/>
-                <input name="date" id="txtDate10" type="text" class="form-control datetime sh-inp-200" autocomplete="off" placeholder="<?php echo $this->lang->line('purchase_date'); ?>"/>
+                <input name="date" id="txtDate10" type="text" class="form-control datetime sh-inp-200" autocomplete="off" placeholder="Bill Date"/>
+                <input name="header_purchase_date" id="header_purchase_date" type="text" class="form-control date sh-inp-180" autocomplete="off" placeholder="<?php echo $this->lang->line('purchase_date'); ?>"/>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="pup-scroll-area">
@@ -314,7 +315,7 @@ $genderList = $this->customlib->getGender();
                 </div>
                 <input name="purchase_no" id="purchaseno" readonly type="text" class="form-control sh-inp-130" placeholder="<?php echo $this->lang->line('purchase_no'); ?>"/>
                 <input name="invoice_no" id="invoicenoup" type="text" class="form-control sh-inp-180" placeholder="<?php echo $this->lang->line('invoice_number'); ?>"/>
-                <input name="date" id="dateedit_supplier" type="text" value="" class="form-control datetime sh-inp-200" autocomplete="off" placeholder="<?php echo $this->lang->line('purchase_date'); ?>"/>
+                <input name="date" id="dateedit_supplier" type="text" value="" class="form-control datetime sh-inp-200" autocomplete="off" placeholder="Bill Date"/>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="pup-scroll-area">
@@ -635,6 +636,15 @@ $genderList = $this->customlib->getGender();
             function multiply(id) {
                 update_amount($('#myModal'));
             }
+
+            $(document).on('change blur', '#header_purchase_date', function () {
+                var val = $(this).val();
+                if (val) {
+                    $('#myModal .purchase_date').each(function () {
+                        if (!$(this).val()) $(this).val(val);
+                    });
+                }
+            });
 
             $(document).on('input paste keyup change','.packing_qty, .stripe_qty, .free_qty, .purchase_price, .quantity, .purchase_tax, .purchase_discount, .discount_percent', function(e){ 
                 update_amount($(e.target).closest('div.modal'));

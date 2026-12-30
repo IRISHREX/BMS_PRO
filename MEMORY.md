@@ -64,3 +64,12 @@
   - Committed `7fabc83f` on branch `fix/billing-pharmacy-updates` and pushed to GitHub.
   - Deployed directly into `domains/mkinfotrack.com/public_html/hospital` on `u832627210@147.93.17.56:65002`; `application/config/database.php` left untouched.
 - **Resolution**: Patch committed, pushed to GitHub, deployed live, and syntax-verified cleanly.
+
+## 8. Fix Exact Sale Return Flat Discount & Header Purchase Date (2026-12-30)
+- **Title**: Fix Sale Return discount rounding bug (`PHAB4`: `1200` with `200` discount showing `200.04` / `999.96` instead of `200.00` / `1000.00`) and add `Purchase Date` next to `Bill Date` in Pharmacy Purchase modal header.
+- **Steps Taken**:
+  - Updated `sr_loadBill()` and `sr_update_amount()` in `views/admin/pharmacy/pharmacyBill.php` to store original bill `total` and `discount` and compute exact proportional discount `(grandTotal * orig_discount) / orig_total` in `bill_ratio` mode (manual `%` override still supported).
+  - Updated `Pharmacy_model::addSaleReturn()` to recalculate remaining bill totals using exact proportional discount and `tax = 0`.
+  - Added `header_purchase_date` next to `Bill Date` (`txtDate10`) in `views/admin/pharmacy/purchase.php`, auto-filling empty row `purchase_date[]` inputs, with fallback in `Pharmacy::addBillSupplier()`.
+  - Verified all 4 modified PHP files with `php -l` locally and remotely (0 errors).
+- **Resolution**: Exact sale return discount (`1200 - 200 = 1000.00`, `600 - 100 = 500.00`) and header Purchase Date are committed, pushed, and deployed live.

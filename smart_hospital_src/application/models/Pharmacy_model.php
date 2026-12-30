@@ -2441,14 +2441,11 @@ class Pharmacy_model extends MY_Model
                 ->get("pharmacy_bill_detail")
                 ->result_array();
 
-            $disc_pct = !empty($old_bill["discount_percentage"])
-                ? (float) $old_bill["discount_percentage"]
-                : 0;
-            if ($disc_pct <= 0 && !empty($old_bill["discount"]) && !empty($old_bill["total"]) && (float)$old_bill["total"] > 0) {
-                $disc_pct = ((float)$old_bill["discount"] / (float)$old_bill["total"]) * 100;
-            }
+            $old_total    = !empty($old_bill["total"]) ? (float) $old_bill["total"] : 0;
+            $old_discount = !empty($old_bill["discount"]) ? (float) $old_bill["discount"] : 0;
+            $disc_pct     = !empty($old_bill["discount_percentage"]) ? (float) $old_bill["discount_percentage"] : 0;
+
             $new_total = 0;
-            $new_tax = 0;
             foreach ($remaining as $row) {
                 $disc_per_unit =
                     ((float) $row["sale_price"] * (float) $row["discount"]) /
@@ -2456,23 +2453,23 @@ class Pharmacy_model extends MY_Model
                 $sub_total =
                     (float) $row["quantity"] *
                     ((float) $row["sale_price"] - $disc_per_unit);
-                // Tax base = sub_total minus its share of gross discount (mirrors sr_update_amount JS)
-                $row_gross_disc = ($sub_total * $disc_pct) / 100;
-                $row_tax =
-                    (($sub_total - $row_gross_disc) *
-                        (float) $row["tax_rate"]) /
-                    100;
                 $new_total += $sub_total;
-                $new_tax += $row_tax;
             }
 
-            $discount = ($new_total * $disc_pct) / 100;
-            $new_net = round($new_total - $discount + $new_tax, 2);
+            if ($old_total > 0 && $old_discount > 0) {
+                $discount = ($new_total * $old_discount) / $old_total;
+            } else {
+                $discount = ($new_total * $disc_pct) / 100;
+            }
+            $new_net = round($new_total - $discount, 2);
+            if ($new_net < 0) {
+                $new_net = 0;
+            }
 
             $this->db->where("id", $bill_id)->update("pharmacy_bill_basic", [
                 "total" => round($new_total, 2),
                 "discount" => round($discount, 2),
-                "tax" => round($new_tax, 2),
+                "tax" => 0,
                 "net_amount" => $new_net,
             ]);
 
