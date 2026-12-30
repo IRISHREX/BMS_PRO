@@ -600,36 +600,39 @@ function getdate(day, datepicker_obj) {
 	}
 
 	$(document).on('input paste keyup','.discount', function(e){ 
-		
-			var discount_amount = $("#discount").val();     
-			var discount_amount=(discount_amount != "") ?discount_amount: 0;
-			var total=$('#total').val();		 
-			var discount_percent=0;		 
-			discount_percent=((parseFloat(discount_amount)/parseFloat(total))*100);
-			$('#discount_percent').val(discount_percent.toFixed(2)); 		 
-			update_amount_by_discount($(e.target).closest('div.modal'));
+		var __this = $(e.target).closest('div.modal');
+		var discount_amount = parseFloat($(this).val());
+		discount_amount = isNaN(discount_amount) ? 0 : discount_amount;
+		var total = parseFloat(__this.find('.total').val());
+		total = isNaN(total) ? 0 : total;
+		var discount_percent = (total > 0) ? ((discount_amount / total) * 100) : 0;
+		__this.find('.discount_percent').val(discount_percent.toFixed(2));
+		update_amount_by_discount(__this, discount_amount);
     });
 	
-	let update_amount_by_discount=(__this)=>{
-		 
+	let update_amount_by_discount=(__this, entered_discount)=>{
 		var grandTotal = 0; 
         let total_tax_amount = 0;
         var $tblrows = __this.find(".tblProducts tbody tr");  
-        var discount_percent=__this.find('.discount_percent').val();
-      
-        $tblrows.each(function (index) {
-			var $tblrow = $(this);  
-			grandTotal += parseFloat($tblrow.find("td input.amount").val());			       
-			total_amount_with_discount = $tblrow.find("td input.amount").val()-(($tblrow.find("td input.amount").val()*discount_percent)/100);
-			total_tax_amount += parseFloat((total_amount_with_discount*$tblrow.find("td input.taxpercent").val())/100);        
+        $tblrows.each(function () {
+			var $tblrow = $(this);
+			var row_amount = parseFloat($tblrow.find("td input.amount").val()) || 0;
+			grandTotal += row_amount;
 		});
-   
-        grandTotal=  isNaN(grandTotal) ? 0 : grandTotal;
-        total_tax_amount=  isNaN(total_tax_amount) ? 0 : total_tax_amount;
+        grandTotal = isNaN(grandTotal) ? 0 : grandTotal;
+		let discount_amount = (entered_discount !== undefined) ? parseFloat(entered_discount) : (parseFloat(__this.find('.discount').val()) || 0);
+		discount_amount = isNaN(discount_amount) ? 0 : Math.max(0, discount_amount);
+		var discount_ratio = (grandTotal > 0) ? (discount_amount / grandTotal) : 0;
+		$tblrows.each(function () {
+			var $tblrow = $(this);
+			var row_amount = parseFloat($tblrow.find("td input.amount").val()) || 0;
+			var row_tax_percent = parseFloat($tblrow.find("td input.taxpercent").val()) || 0;
+			var total_amount_with_discount = row_amount - (row_amount * discount_ratio);
+			total_tax_amount += (total_amount_with_discount * row_tax_percent) / 100;
+		});
+        total_tax_amount = isNaN(total_tax_amount) ? 0 : total_tax_amount;
 		__this.find('.total').val(grandTotal.toFixed(2));
-		discount=(grandTotal * discount_percent / 100 );
-		let discount_amount= isNaN(discount) ? 0 : discount;		 
-		var net_amount=((grandTotal-discount_amount)+total_tax_amount);           
+		var net_amount = ((grandTotal - discount_amount) + total_tax_amount);           
 		__this.find('.tax').val(total_tax_amount.toFixed(2));
 		__this.find('.net_amount').val(net_amount.toFixed(2));
 		__this.find('.payment_amount').val(net_amount.toFixed(2));
@@ -638,6 +641,17 @@ function getdate(day, datepicker_obj) {
       
 		$("#billsave").show();
 		$(".printsavebtn").show();
+	}
+
+	function get_percentage(discount_amount) {
+		var __this = $('#discount').closest('div.modal');
+		if (!__this.length) return;
+		var amt = parseFloat(discount_amount);
+		amt = isNaN(amt) ? 0 : amt;
+		var total = parseFloat(__this.find('.total').val()) || 0;
+		var discount_percent = (total > 0) ? ((amt / total) * 100) : 0;
+		__this.find('.discount_percent').val(discount_percent.toFixed(2));
+		update_amount_by_discount(__this, amt);
 	}
 	
       function addTotal1() {

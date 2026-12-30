@@ -19,7 +19,6 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                         <th><?php echo $this->lang->line('expiry_date'); ?><small class="req"> *</small></th>
                         <th class="text-end"><?php echo $this->lang->line('quantity'); ?><small class="req"> *</small> <?php echo " | " . $this->lang->line('available_qty'); ?></th>
                         <th class="text-end"><?php echo $this->lang->line('sale_price') . ' (' . $currency_symbol . ')'; ?><small class="req"> *</small></th>
-                        <th><?php echo $this->lang->line('tax'); ?></th>
                         <th><?php echo $this->lang->line('discount'); ?> (%)</th>
                         <th class="text-end"><?php echo $this->lang->line('amount') . " (" . $currency_symbol . ")"; ?><small class="req"> *</small></th>
                         <th width="50px"></th>
@@ -63,12 +62,7 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                         <span class="text-danger"><?php echo form_error('sale_price[]'); ?></span>
                     </td>
                     <td class="text-end">
-                        <div class="input-group">
-                            <input type="text" class="form-control right-border-none medicine_tax" name="tax_1" readonly id="tax1" autocomplete="off">
-                            <span class="input-group-text"> %</span>
-                        </div>
-                    </td>
-                    <td class="text-end">
+                        <input type="hidden" class="medicine_tax" name="tax_1" id="tax1" value="0">
                         <div class="input-group">
                             <input type="text" class="form-control right-border-none medicine_discount" name="mdiscount_1" id="mdiscount1" autocomplete="off">
                             <span class="input-group-text"> %</span>
@@ -143,10 +137,7 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                     <input type="text" onkeyup="get_percentage(this.value)" placeholder="<?php echo $this->lang->line('discount'); ?>" value="0" name="discount" id="discount" class="form-control form-control-sm text-end discount sh-bill-summary-input">
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-                <span class="sh-info-label"><?php echo $this->lang->line('tax') . " (" . $currency_symbol . ")"; ?></span>
-                <input type="text" placeholder="<?php echo $this->lang->line('tax'); ?>" name="tax" value="0" id="tax" class="form-control form-control-sm text-end tax sh-bill-summary-input" readonly>
-            </div>
+            <input type="hidden" name="tax" value="0" id="tax" class="tax">
             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
                 <span class="sh-info-label fw-bold"><?php echo $this->lang->line('net_amount') . " (" . $currency_symbol . ")"; ?></span>
                 <input type="text" onchange="amount_settlement(this.value)" placeholder="<?php echo $this->lang->line('net_amount'); ?>" value="0" name="net_amount" id="net_amount" class="form-control form-control-sm text-end net_amount fw-bold sh-bill-summary-input">

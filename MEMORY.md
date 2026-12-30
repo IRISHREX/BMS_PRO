@@ -42,3 +42,15 @@
   - Updated `Pharmacy::addBillSupplier()` and `Pharmacy::updateSupplierBill()` to save `purchase_date`, `stripe_qty`, and `free_qty` (guarded with `field_exists`).
   - Updated `printPurchase.php` and `printSupplierBill.php` to display the 3 new columns and verified all 5 PHP files with `php -l`.
 - **Resolution**: Implemented, syntax-checked, and pushed to Git.
+
+## 6. Fix Billing Discount, PDF, Combined Pathology/Radiology, Pharmacy Tax & Extra Stock (2026-12-30)
+- **Title**: Fix flat discount amount calculation, show original test amounts in billing PDFs, add combined Pathology & Radiology booking with merged/separate bill print, verify pharmacy purchase fields (already in `e7026514`), remove tax from pharmacy Generate Bill & Sale Return, and fix Medicine Extra Stock save & history.
+- **Steps Taken**:
+  - Updated discount handlers in `bill/pathology/pathology.php`, `bill/radiology/radiology.php`, `pathology/reportDetail.php`, and `radio/reportDetail.php` to deduct exact entered flat discount amount and avoid ReferenceError on `get_percentage`.
+  - Updated `pathology/_getBillDetails.php` and `radio/_getBillDetails.php` line-item amount column to display original `apply_charge`.
+  - Added combined Pathology & Radiology billing (`Bill::combined`, `get_combined_test_details`, `add_combined_bill`, `print_combined_bill`, `combined_patho_radio.php`, `_print_combined_bill.php`) with merged + department-wise separate print buttons and dashboard/index links.
+  - Verified commit `e7026514` covers `purchase_date`, `stripe_qty`, `free_qty` and auto-calculation on pharmacy purchase; added the missing columns to `hospitalData.sql`.
+  - Removed visible tax columns/summary rows and excluded tax from calculations in `_createBill.php`, `_editBill.php`, `_createSaleReturn.php`, `pharmacyBill.php`, `saleReturnBills.php`, and `pharmacy/_getBillDetails.php`.
+  - Added auto-creation of missing `medicine_extra_stock` table in `Pharmacy_model::ensureExtraStockTable()` and `hospitalData.sql`, guarded expiry parsing and DB return check in `Pharmacy::addExtraStock()`, removed duplicate hidden input, and added AJAX error handlers in `search.php`.
+  - Verified all 20 touched PHP files with `php -l` (0 errors).
+- **Resolution**: All 6 requested items are implemented and syntax-verified cleanly.

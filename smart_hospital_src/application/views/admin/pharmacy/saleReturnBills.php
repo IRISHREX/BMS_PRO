@@ -27,7 +27,6 @@ $prefix_return   = isset($prefix_return) ? $prefix_return : '';
                                         <th><?php echo $this->lang->line('generated_by'); ?></th>
                                         <th class="text-end"><?php echo $this->lang->line('total'); ?> (<?php echo $currency_symbol; ?>)</th>
                                         <th class="text-end"><?php echo $this->lang->line('discount'); ?> (<?php echo $currency_symbol; ?>)</th>
-                                        <th class="text-end"><?php echo $this->lang->line('tax'); ?> (<?php echo $currency_symbol; ?>)</th>
                                         <th class="text-end"><?php echo $this->lang->line('net_amount'); ?> (<?php echo $currency_symbol; ?>)</th>
                                         <th class="text-end noExport"><?php echo $this->lang->line('action'); ?></th>
                                     </tr>
@@ -43,7 +42,6 @@ $prefix_return   = isset($prefix_return) ? $prefix_return : '';
                                             <td><?php echo html_escape($row['returned_by_name']); ?><?php if (!empty($row['returned_by_employee_id'])) : ?> (<?php echo html_escape($row['returned_by_employee_id']); ?>)<?php endif; ?></td>
                                             <td class="text-end"><?php echo number_format($row['total'], 2); ?></td>
                                             <td class="text-end"><?php echo number_format($row['discount'], 2); ?></td>
-                                            <td class="text-end"><?php echo number_format($row['tax'], 2); ?></td>
                                             <td class="text-end"><?php echo number_format($row['net_amount'], 2); ?></td>
                                             <td class="text-end">
                                                 <a href="#" onclick="viewReturnItems(<?php echo (int)$row['id']; ?>); return false;" class="btn btn-secondary btn-sm" data-bs-toggle="tooltip" title="<?php echo $this->lang->line('view_items'); ?>"><i class="fa fa-eye"></i></a>
@@ -51,7 +49,7 @@ $prefix_return   = isset($prefix_return) ? $prefix_return : '';
                                         </tr>
                                         <?php endforeach; ?>
                                     <?php else : ?>
-                                        <tr><td colspan="10" class="text-center"><?php echo $this->lang->line('no_record_found'); ?></td></tr>
+                                        <tr><td colspan="9" class="text-center"><?php echo $this->lang->line('no_record_found'); ?></td></tr>
                                     <?php endif; ?>
                                 </tbody>
                             </table>

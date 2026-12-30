@@ -1686,8 +1686,32 @@ class Pharmacy_model extends MY_Model
         }
     }
 
+    public function ensureExtraStockTable()
+    {
+        if (!$this->db->table_exists('medicine_extra_stock')) {
+            $this->db->query("
+                CREATE TABLE IF NOT EXISTS `medicine_extra_stock` (
+                    `id` int NOT NULL AUTO_INCREMENT,
+                    `medicine_batch_details_id` int DEFAULT NULL,
+                    `pharmacy_id` int DEFAULT NULL,
+                    `inward_date` date NOT NULL,
+                    `expiry_date` date NOT NULL,
+                    `batch_no` varchar(100) NOT NULL,
+                    `quantity` varchar(20) NOT NULL,
+                    `note` text,
+                    `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`),
+                    KEY `pharmacy_id` (`pharmacy_id`),
+                    KEY `medicine_batch_details_id` (`medicine_batch_details_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            ");
+        }
+    }
+
     public function addExtraStock($data)
     {
+        $this->ensureExtraStockTable();
         $this->db->trans_start(); # Starting Transaction
         $this->db->trans_strict(false);
         //=======================Code Start===========================
@@ -1713,20 +1737,24 @@ class Pharmacy_model extends MY_Model
 
     public function getMedicineExtraStock($id)
     {
+        $this->ensureExtraStockTable();
         $query = $this->db
             ->where("pharmacy_id", $id)
+            ->order_by("id", "DESC")
             ->get("medicine_extra_stock");
         return $query->result();
     }
 
     public function getsingleMedicineExtraStock($id)
     {
+        $this->ensureExtraStockTable();
         $query = $this->db->where("id", $id)->get("medicine_extra_stock");
         return $query->row_array();
     }
 
     public function deleteExtraStock($id)
     {
+        $this->ensureExtraStockTable();
         $this->db->trans_start(); # Starting Transaction
         $this->db->trans_strict(false);
         //=======================Code Start===========================

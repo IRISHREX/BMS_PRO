@@ -353,7 +353,7 @@ $patient_demographics = "Gender: " . $gender_name . " / Age: " . $compact_age;
                             <td class="sh-text-right" style="font-size:9.5px; white-space:nowrap;">
                                 <?php echo ($report_value->tax_percentage > 0) ? (amountFormat($tax) . ' (' . $report_value->tax_percentage . '%)') : '-'; ?>
                             </td>
-                            <td class="sh-text-right" style="font-size:9.5px; white-space:nowrap;"><?php echo amountFormat($report_value->apply_charge - $discount_amt + $tax); ?></td>
+                            <td class="sh-text-right" style="font-size:9.5px; white-space:nowrap;"><?php echo amountFormat($report_value->apply_charge); ?></td>
                         </tr>
                         <?php } ?>
                     </tbody>

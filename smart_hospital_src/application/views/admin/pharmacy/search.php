@@ -605,7 +605,7 @@
             </div>
             <form id="formextrastock" accept-charset="utf-8" method="post">
                 <div class="pup-scroll-area"><div class="modal-body modal-background">
-                    <input type="hidden" name="pharmacy_id" id="extra_pharm_id">
+                    <input type="hidden" id="extra_pharm_id">
 
                     <div class="sh-form-card mb-0">
                         <div class="sh-card-header">
@@ -796,8 +796,9 @@
                             }
                             $("#formstockbtn").btnReset();
                         },
-                        error: function () {
-
+                        error: function (xhr) {
+                            $("#formstockbtn").btnReset();
+                            errorMsg("Failed to save bad stock. Please try again.");
                         }
                     });
                 }));
@@ -826,8 +827,9 @@
                             }
                             $("#formextrastockbtn").btnReset();
                         },
-                        error: function () {
-
+                        error: function (xhr) {
+                            $("#formextrastockbtn").btnReset();
+                            errorMsg("Failed to save extra stock. Please try again.");
                         }
                     });
                 }));
@@ -858,8 +860,9 @@
                             }
                             $("#formeditbtn").btnReset();
                         },
-                        error: function () {
-
+                        error: function (xhr) {
+                            $("#formeditbtn").btnReset();
+                            errorMsg("Failed to update medicine. Please try again.");
                         }
                     });
                 }));

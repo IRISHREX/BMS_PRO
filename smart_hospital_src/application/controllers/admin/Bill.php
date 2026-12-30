@@ -5326,4 +5326,310 @@ class Bill extends Admin_Controller
         echo json_encode($caseidlist);
     }
 
+    //=============combined pathology & radiology billing=====================
+    public function combined()
+    {
+        if (!$this->rbac->hasPrivilege('pathology_billing', 'can_view') && !$this->rbac->hasPrivilege('radiology_billing', 'can_view')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'bill');
+        $data['patients']             = $this->patient_model->getPatientListall();
+        $data['doctors']              = $this->staff_model->getStaffbyrole(3);
+        $data['referral_person_list'] = $this->referral_person_model->get_person();
+        $data['pathology_tests']      = $this->pathology_model->getpathotestDetails();
+        $data['radiology_tests']      = $this->radio_model->getradiotestDetails();
+        $data['payment_mode']         = $this->payment_mode;
+        $data['patho_prefix']         = $this->customlib->getSessionPrefixByType('pathology_billing');
+        $data['radio_prefix']         = $this->customlib->getSessionPrefixByType('radiology_billing');
+        $data['module']               = 'billing';
+
+        // Fetch recent diagnostic bills grouped by case_reference_id (both pathology & radiology)
+        $patho_recent = $this->db->select('pb.id, pb.case_reference_id, pb.patient_id, p.patient_name, pb.net_amount, pb.date')
+            ->from('pathology_billing pb')
+            ->join('patients p', 'p.id = pb.patient_id', 'left')
+            ->order_by('pb.id', 'DESC')
+            ->limit(40)
+            ->get()->result_array();
+        $radio_recent = $this->db->select('rb.id, rb.case_reference_id, rb.patient_id, p.patient_name, rb.net_amount, rb.date')
+            ->from('radiology_billing rb')
+            ->join('patients p', 'p.id = rb.patient_id', 'left')
+            ->order_by('rb.id', 'DESC')
+            ->limit(40)
+            ->get()->result_array();
+
+        $grouped = array();
+        foreach ($patho_recent as $pr) {
+            $key = !empty($pr['case_reference_id']) ? ('case_' . $pr['case_reference_id']) : ('p_' . $pr['id']);
+            if (!isset($grouped[$key])) {
+                $grouped[$key] = array(
+                    'case_reference_id' => $pr['case_reference_id'],
+                    'patient_id'        => $pr['patient_id'],
+                    'patient_name'      => $pr['patient_name'],
+                    'patho_id'          => $pr['id'],
+                    'radio_id'          => 0,
+                    'total_net'         => (float) $pr['net_amount'],
+                    'date'              => $pr['date'],
+                );
+            } else {
+                if (empty($grouped[$key]['patho_id'])) {
+                    $grouped[$key]['patho_id'] = $pr['id'];
+                }
+                $grouped[$key]['total_net'] += (float) $pr['net_amount'];
+            }
+        }
+        foreach ($radio_recent as $rr) {
+            $key = !empty($rr['case_reference_id']) ? ('case_' . $rr['case_reference_id']) : ('r_' . $rr['id']);
+            if (!isset($grouped[$key])) {
+                $grouped[$key] = array(
+                    'case_reference_id' => $rr['case_reference_id'],
+                    'patient_id'        => $rr['patient_id'],
+                    'patient_name'      => $rr['patient_name'],
+                    'patho_id'          => 0,
+                    'radio_id'          => $rr['id'],
+                    'total_net'         => (float) $rr['net_amount'],
+                    'date'              => $rr['date'],
+                );
+            } else {
+                if (empty($grouped[$key]['radio_id'])) {
+                    $grouped[$key]['radio_id'] = $rr['id'];
+                }
+                $grouped[$key]['total_net'] += (float) $rr['net_amount'];
+            }
+        }
+        $data['recent_bills'] = array_slice(array_values($grouped), 0, 25);
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/bill/combined_patho_radio', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function get_combined_test_details()
+    {
+        $dept = $this->input->post('dept', TRUE);
+        $id   = (int) $this->input->post('id', TRUE);
+        if (!$id) {
+            echo json_encode(array('status' => 'fail'));
+            return;
+        }
+        if ($dept === 'radiology') {
+            $row = $this->db->select('r.id, r.test_name, r.short_name, r.report_days, c.standard_charge, tc.percentage as tax_percentage')
+                ->from('radio r')
+                ->join('charges c', 'c.id = r.charge_id', 'left')
+                ->join('tax_category tc', 'tc.id = c.tax_category_id', 'left')
+                ->where('r.id', $id)
+                ->get()->row_array();
+        } else {
+            $row = $this->db->select('p.id, p.test_name, p.short_name, p.report_days, c.standard_charge, tc.percentage as tax_percentage')
+                ->from('pathology p')
+                ->join('charges c', 'c.id = p.charge_id', 'left')
+                ->join('tax_category tc', 'tc.id = c.tax_category_id', 'left')
+                ->where('p.id', $id)
+                ->get()->row_array();
+        }
+        if (!empty($row)) {
+            $row['status'] = 'success';
+            echo json_encode($row);
+        } else {
+            echo json_encode(array('status' => 'fail'));
+        }
+    }
+
+    public function add_combined_bill()
+    {
+        if (!$this->rbac->hasPrivilege('pathology_billing', 'can_add') && !$this->rbac->hasPrivilege('radiology_billing', 'can_add')) {
+            access_denied();
+        }
+
+        $patient_id = (int) $this->input->post('patientid', TRUE);
+        $bill_date_raw = $this->input->post('date', TRUE);
+        $depts = $this->input->post('dept', TRUE);
+        $test_ids = $this->input->post('test_id', TRUE);
+        $report_dates = $this->input->post('report_date', TRUE);
+        $tax_percents = $this->input->post('tax_percent', TRUE);
+        $amounts = $this->input->post('amount', TRUE);
+
+        if (!$patient_id) {
+            echo json_encode(array('status' => 'fail', 'error' => array('patientid' => 'Please select a patient.')));
+            return;
+        }
+        if (empty($test_ids) || !is_array($test_ids)) {
+            echo json_encode(array('status' => 'fail', 'error' => array('tests' => 'Please add at least one test.')));
+            return;
+        }
+
+        $patho_rows = array();
+        $radio_rows = array();
+        $patho_sub = 0;
+        $radio_sub = 0;
+
+        foreach ($test_ids as $i => $tid) {
+            $tid = (int) $tid;
+            if ($tid <= 0) continue;
+            $dept = isset($depts[$i]) ? $depts[$i] : 'pathology';
+            $rdate = !empty($report_dates[$i]) ? $this->customlib->dateFormatToYYYYMMDD($report_dates[$i]) : date('Y-m-d');
+            $tax_p = isset($tax_percents[$i]) ? (float) $tax_percents[$i] : 0;
+            $amt   = isset($amounts[$i]) ? (float) $amounts[$i] : 0;
+
+            if ($dept === 'radiology') {
+                $radio_rows[] = array(
+                    'patient_id'     => $patient_id,
+                    'radiology_id'   => $tid,
+                    'tax_percentage' => $tax_p,
+                    'reporting_date' => $rdate,
+                    'apply_charge'   => $amt,
+                );
+                $radio_sub += $amt;
+            } else {
+                $patho_rows[] = array(
+                    'patient_id'     => $patient_id,
+                    'pathology_id'   => $tid,
+                    'tax_percentage' => $tax_p,
+                    'reporting_date' => $rdate,
+                    'apply_charge'   => $amt,
+                );
+                $patho_sub += $amt;
+            }
+        }
+
+        if (empty($patho_rows) && empty($radio_rows)) {
+            echo json_encode(array('status' => 'fail', 'error' => array('tests' => 'Please select at least one valid test.')));
+            return;
+        }
+
+        $bill_date = !empty($bill_date_raw)
+            ? $this->customlib->dateFormatToYYYYMMDDHis($bill_date_raw, $this->time_format)
+            : date('Y-m-d H:i:s');
+
+        $case_reference_id = $this->input->post('case_reference_id', TRUE);
+        if (empty($case_reference_id)) {
+            $case_reference_id = $this->casereference_model->addCaseReference(array('id' => 0));
+        }
+
+        $doctor_id   = $this->input->post('consultant_doctor', TRUE) ?: null;
+        $doctor_name = $this->input->post('doctor_name', TRUE);
+        $note        = $this->input->post('note', TRUE);
+        $payment_mode = $this->input->post('payment_mode', TRUE) ?: 'Cash';
+        $generated_by = $this->customlib->getLoggedInUserID();
+
+        $total_sub      = $patho_sub + $radio_sub;
+        $total_discount = max(0, (float) $this->input->post('discount', TRUE));
+        if ($total_sub > 0 && $total_discount > $total_sub) {
+            $total_discount = $total_sub;
+        }
+        $discount_ratio = ($total_sub > 0) ? ($total_discount / $total_sub) : 0;
+        $discount_pct   = round($discount_ratio * 100, 2);
+
+        $patho_discount = (!empty($patho_rows) && !empty($radio_rows)) ? round($patho_sub * $discount_ratio, 2) : (!empty($patho_rows) ? $total_discount : 0);
+        $radio_discount = (!empty($radio_rows)) ? round($total_discount - $patho_discount, 2) : 0;
+
+        $patho_tax = 0;
+        foreach ($patho_rows as $r) {
+            $after_d = $r['apply_charge'] - ($r['apply_charge'] * $discount_ratio);
+            $patho_tax += ($after_d * $r['tax_percentage']) / 100;
+        }
+        $patho_tax = round($patho_tax, 2);
+
+        $radio_tax = 0;
+        foreach ($radio_rows as $r) {
+            $after_d = $r['apply_charge'] - ($r['apply_charge'] * $discount_ratio);
+            $radio_tax += ($after_d * $r['tax_percentage']) / 100;
+        }
+        $radio_tax = round($radio_tax, 2);
+
+        $patho_net = round(($patho_sub - $patho_discount) + $patho_tax, 2);
+        $radio_net = round(($radio_sub - $radio_discount) + $radio_tax, 2);
+        $total_net = $patho_net + $radio_net;
+
+        $total_paid = max(0, (float) $this->input->post('paid_amount', TRUE));
+        if ($total_paid > $total_net) {
+            $total_paid = $total_net;
+        }
+        $patho_paid = (!empty($patho_rows) && !empty($radio_rows) && $total_net > 0) ? round($total_paid * ($patho_net / $total_net), 2) : (!empty($patho_rows) ? $total_paid : 0);
+        $radio_paid = (!empty($radio_rows)) ? round($total_paid - $patho_paid, 2) : 0;
+
+        $payment_section = $this->config->item('payment_section');
+        $patho_bill_id = 0;
+        $radio_bill_id = 0;
+
+        if (!empty($patho_rows)) {
+            $p_data = array(
+                'date'                => $bill_date,
+                'patient_id'          => $patient_id,
+                'doctor_name'         => $doctor_name,
+                'doctor_id'           => $doctor_id,
+                'case_reference_id'   => $case_reference_id,
+                'total'               => $patho_sub,
+                'discount'            => $patho_discount,
+                'discount_percentage' => $discount_pct,
+                'tax'                 => $patho_tax,
+                'net_amount'          => $patho_net,
+                'note'                => $note,
+                'generated_by'        => $generated_by,
+            );
+            $p_tx = ($patho_paid > 0) ? array(
+                'pathology_billing_id' => 0,
+                'patient_id'           => $patient_id,
+                'case_reference_id'    => $case_reference_id,
+                'section'              => $payment_section['pathology'],
+                'amount'               => $patho_paid,
+                'type'                 => 'payment',
+                'payment_mode'         => $payment_mode,
+                'payment_date'         => $bill_date,
+                'received_by'          => $generated_by,
+            ) : array();
+            $patho_bill_id = $this->pathology_model->addBill($p_data, $patho_rows, array(), array(), 0, $p_tx);
+        }
+
+        if (!empty($radio_rows)) {
+            $r_data = array(
+                'date'                => $bill_date,
+                'patient_id'          => $patient_id,
+                'doctor_name'         => $doctor_name,
+                'doctor_id'           => $doctor_id,
+                'case_reference_id'   => $case_reference_id,
+                'total'               => $radio_sub,
+                'discount'            => $radio_discount,
+                'discount_percentage' => $discount_pct,
+                'tax'                 => $radio_tax,
+                'net_amount'          => $radio_net,
+                'note'                => $note,
+                'generated_by'        => $generated_by,
+            );
+            $r_tx = ($radio_paid > 0) ? array(
+                'radiology_billing_id' => 0,
+                'patient_id'           => $patient_id,
+                'case_reference_id'    => $case_reference_id,
+                'section'              => $payment_section['radiology'],
+                'amount'               => $radio_paid,
+                'type'                 => 'payment',
+                'payment_mode'         => $payment_mode,
+                'payment_date'         => $bill_date,
+                'received_by'          => $generated_by,
+            ) : array();
+            $radio_bill_id = $this->radio_model->addBill($r_data, $radio_rows, array(), array(), 0, $r_tx);
+        }
+
+        echo json_encode(array(
+            'status'            => 'success',
+            'error'             => '',
+            'message'           => $this->lang->line('success_message'),
+            'patho_bill_id'     => $patho_bill_id,
+            'radio_bill_id'     => $radio_bill_id,
+            'case_reference_id' => $case_reference_id,
+        ));
+    }
+
+    public function print_combined_bill()
+    {
+        $patho_id = (int) $this->input->post('patho_id', TRUE);
+        $radio_id = (int) $this->input->post('radio_id', TRUE);
+        $data['patho_bill']    = ($patho_id > 0) ? $this->pathology_model->getPathologyBillByID($patho_id) : null;
+        $data['radio_bill']    = ($radio_id > 0) ? $this->radio_model->getRadiologyBillByID($radio_id) : null;
+        $data['patho_prefix']  = $this->customlib->getSessionPrefixByType('pathology_billing');
+        $data['radio_prefix']  = $this->customlib->getSessionPrefixByType('radiology_billing');
+        $data['print_details'] = $this->printing_model->get('', 'pathology');
+        $page = $this->load->view('admin/bill/_print_combined_bill', $data, true);
+        echo json_encode(array('status' => 1, 'page' => $page));
+    }
+
 }

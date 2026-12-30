@@ -8,3 +8,4 @@ Allowed states: `pending`, `completed`, `canceled`
 - [completed] Add Git workflow rule (pull before new tasks, commit and push after completion) to AGENT.md (updated: 2026-12-29 20:33:43)
 - [completed] Fetch latest code from SSH (u832627210@147.93.17.56:65002) (updated: 2026-12-29 21:04:00)
 - [completed] Add Purchase Date, Stripe Qty, Free Qty to pharmacy purchase, edit, print, and DB (updated: 2026-12-29 22:25:00)
+- [completed] Fix billing discount amount rounding, PDF original test amount, combined pathology/radiology billing & merged/separate print, pharmacy bill/return tax removal, and extra stock save/history (updated: 2026-12-30 08:20:00)

@@ -24,7 +24,6 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                         <th class="text-end"><?php echo $this->lang->line('quantity'); ?></th>
                         <th class="text-center"><?php echo $this->lang->line('return_qty'); ?> <small class="text-danger">*</small></th>
                         <th class="text-end"><?php echo $this->lang->line('sale_price'); ?> (<?php echo $currency_symbol; ?>)</th>
-                        <th><?php echo $this->lang->line('tax'); ?></th>
                         <th><?php echo $this->lang->line('discount'); ?> (%)</th>
                         <th class="text-end text-nowrap"><?php echo $this->lang->line('amount'); ?> (<?php echo $currency_symbol; ?>)</th>
                         <th class="text-center" width="50px"></th>
@@ -60,12 +59,7 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                             <input type="text" name="sr_sale_price_1" id="sr_sale_price1" class="form-control form-control-sm text-end sr_price sr-readonly-input" readonly>
                         </td>
                         <td>
-                            <div class="input-group">
-                                <input type="text" class="form-control form-control-sm right-border-none sr_medicine_tax sr-readonly-input" name="sr_tax_1" id="sr_tax1" readonly autocomplete="off" value="0">
-                                <span class="input-group-text">%</span>
-                            </div>
-                        </td>
-                        <td>
+                            <input type="hidden" class="sr_medicine_tax" name="sr_tax_1" id="sr_tax1" value="0">
                             <div class="input-group">
                                 <input type="text" class="form-control form-control-sm right-border-none sr_medicine_discount" name="sr_mdiscount_1" id="sr_mdiscount1" autocomplete="off" value="0">
                                 <span class="input-group-text">%</span>
@@ -136,10 +130,7 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                     <input type="text" value="0" name="sr_discount" id="sr_discount" class="form-control form-control-sm text-end sr_discount sh-bill-summary-input" readonly>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-                <span class="sh-info-label"><?php echo $this->lang->line('tax'); ?> (<?php echo $currency_symbol; ?>)</span>
-                <input type="text" value="0" name="sr_tax" id="sr_tax" class="form-control form-control-sm text-end sr_tax sh-bill-summary-input" readonly>
-            </div>
+            <input type="hidden" value="0" name="sr_tax" id="sr_tax" class="sr_tax">
             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
                 <span class="sh-info-label fw-bold"><?php echo $this->lang->line('net_amount'); ?> (<?php echo $currency_symbol; ?>)</span>
                 <input type="text" value="0" name="sr_net_amount" id="sr_net_amount" class="form-control form-control-sm text-end sr_net_amount fw-bold sh-bill-summary-input">
@@ -210,7 +201,6 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                             <th class="text-nowrap"><?php echo $this->lang->line('date'); ?></th>
                             <th class="text-end"><?php echo $this->lang->line('total'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="text-end"><?php echo $this->lang->line('discount'); ?> (<?php echo $currency_symbol; ?>)</th>
-                            <th class="text-end"><?php echo $this->lang->line('tax'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="text-end"><?php echo $this->lang->line('net_amount'); ?> (<?php echo $currency_symbol; ?>)</th>
                             <th class="text-center"><?php echo $this->lang->line('items') ?: 'Items'; ?></th>
                         </tr>

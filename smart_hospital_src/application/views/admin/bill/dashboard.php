@@ -43,6 +43,15 @@
                                     </a>
                                 </div>
                             </div><!--./col-lg-4-->
+                        <?php } if ($this->rbac->hasPrivilege('pathology_billing', 'can_view') || $this->rbac->hasPrivilege('radiology_billing', 'can_view')) {?>
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="billingbox text-center">
+                                    <a href="<?php echo base_url('admin/bill/combined');?>">
+                                        <div class="billingbox-icon"><i class="fas fa-notes-medical"></i></div>
+                                        <p>Pathology &amp; Radiology</p>
+                                    </a>
+                                </div>
+                            </div><!--./col-lg-4-->
                             <?php } if ($this->rbac->hasPrivilege('blood_bank_billing', 'can_view')) {?>
                             <div class="col-lg-4 col-md-6 col-sm-6">
                                 <div class="billingbox text-center">

@@ -84,7 +84,6 @@ if ($print) {
                     <th><?php echo $this->lang->line('batch_no'); ?></th>
                     <th><?php echo $this->lang->line('expiry_date'); ?></th>
                     <th class="sh-text-right"><?php echo $this->lang->line('quantity'); ?></th>
-                    <th class="sh-text-right"><?php echo $this->lang->line('tax'); ?></th>
                     <th class="sh-text-right"><?php echo $this->lang->line('discount'); ?></th>
                     <th class="sh-text-right"><?php echo $this->lang->line('amount') . ' (' . $currency_symbol . ')'; ?></th>
                 </tr>
@@ -99,7 +98,6 @@ if ($print) {
                     <td><?php echo html_escape($bill['batch_no']); ?></td>
                     <td><?php echo $this->customlib->getMedicine_expire_month($bill['expiry']); ?></td>
                     <td class="sh-text-right"><?php echo $bill['quantity']; ?></td>
-                    <td class="sh-text-right"><?php echo $bill['tax']; ?>%</td>
                     <td class="sh-text-right"><?php echo $bill['discount']; ?>%</td>
                     <td class="sh-text-right"><?php echo amountFormat($total_sale_amount - $discount_amt); ?></td>
                 </tr>
@@ -108,30 +106,24 @@ if ($print) {
             <tfoot>
                 <?php if (!empty($result['total'])) { ?>
                 <tr class="sh-row-first">
-                    <td colspan="6"><?php echo $this->lang->line('total') . ' (' . $currency_symbol . ')'; ?></td>
+                    <td colspan="5"><?php echo $this->lang->line('total') . ' (' . $currency_symbol . ')'; ?></td>
                     <td><?php echo amountFormat($result['total']); ?></td>
                 </tr>
                 <?php } ?>
                 <?php if (!empty($result['discount'])) { ?>
                 <tr>
-                    <td colspan="6"><?php echo $this->lang->line('total_discount'); ?></td>
+                    <td colspan="5"><?php echo $this->lang->line('total_discount'); ?></td>
                     <td><?php echo amountFormat($result['discount']) . ' (' . $result['discount_percentage'] . '%)'; ?></td>
-                </tr>
-                <?php } ?>
-                <?php if (!empty($result['tax'])) { ?>
-                <tr>
-                    <td colspan="6"><?php echo $this->lang->line('total_tax') . ' (' . $currency_symbol . ')'; ?></td>
-                    <td><?php echo amountFormat($result['tax']) . ' (' . amountFormat($tax_pct, 2) . '%)'; ?></td>
                 </tr>
                 <?php } ?>
                 <?php if (!empty($result['net_amount'])) { ?>
                 <tr>
-                    <td colspan="6"><?php echo $this->lang->line('net_amount') . ' (' . $currency_symbol . ')'; ?></td>
+                    <td colspan="5"><?php echo $this->lang->line('net_amount') . ' (' . $currency_symbol . ')'; ?></td>
                     <td><?php echo amountFormat($result['net_amount']); ?></td>
                 </tr>
                 <?php } ?>
                 <tr>
-                    <td colspan="6"><?php echo $this->lang->line('total_paid') . ' (' . $currency_symbol . ')'; ?></td>
+                    <td colspan="5"><?php echo $this->lang->line('total_paid') . ' (' . $currency_symbol . ')'; ?></td>
                     <td><?php echo amountFormat($result['paid_amount']); ?></td>
                 </tr>
                 <?php if (!empty($result['refund_amount'])) { ?>

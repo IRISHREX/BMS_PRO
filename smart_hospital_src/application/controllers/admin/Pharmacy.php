@@ -3292,14 +3292,14 @@ class Pharmacy extends Admin_Controller
             $expiry_date = $this->input->post('expiry_date', TRUE);
 
             $explore = explode("/", $expiry_date);
-
-            $monthary = $explore[0];
-            $yearary  = $explore[1];
-            $month    = $monthary;
-
-            $month_number       = $this->convertMonthToNumber($month);
-            $last_date_of_month = date("Y-m-t", strtotime($yearary . "-" . $month_number . "-01"));
-            $insert_date        = $last_date_of_month;
+            if (count($explore) >= 2) {
+                $month_number       = $this->convertMonthToNumber(trim($explore[0]));
+                $yearary            = trim($explore[1]);
+                $last_date_of_month = date("Y-m-t", strtotime($yearary . "-" . $month_number . "-01"));
+                $insert_date        = $last_date_of_month;
+            } else {
+                $insert_date = date("Y-m-t", strtotime($expiry_date));
+            }
             $medicine_batch     = array(
                 'pharmacy_id'               => $id,
                 'medicine_batch_details_id' => $this->input->post('medicine_batch_id', TRUE),
@@ -3386,14 +3386,14 @@ class Pharmacy extends Admin_Controller
             $medicine_batch_id = $this->input->post('medicine_batch_id', TRUE);
 
             $explore = explode("/", $expiry_date);
-
-            $monthary = $explore[0];
-            $yearary  = $explore[1];
-            $month    = $monthary;
-
-            $month_number       = $this->convertMonthToNumber($month);
-            $last_date_of_month = date("Y-m-t", strtotime($yearary . "-" . $month_number . "-01"));
-            $insert_date        = $last_date_of_month;
+            if (count($explore) >= 2) {
+                $month_number       = $this->convertMonthToNumber(trim($explore[0]));
+                $yearary            = trim($explore[1]);
+                $last_date_of_month = date("Y-m-t", strtotime($yearary . "-" . $month_number . "-01"));
+                $insert_date        = $last_date_of_month;
+            } else {
+                $insert_date = date("Y-m-t", strtotime($expiry_date));
+            }
 
             // If medicine_batch_id was not selected, check if this batch already exists for this medicine
             if (empty($medicine_batch_id)) {
@@ -3446,9 +3446,12 @@ class Pharmacy extends Admin_Controller
                 'note'                      => $this->input->post('note', TRUE),
             );
 
-            $this->pharmacy_model->addExtraStock($medicine_extra_stock);
-
-            $array = array('status' => 'success', 'error' => '', 'message' => $this->lang->line('success_message'));
+            $saved_extra = $this->pharmacy_model->addExtraStock($medicine_extra_stock);
+            if ($saved_extra === false) {
+                $array = array('status' => 'fail', 'error' => array('db' => 'Failed to save extra stock. Please try again.'), 'message' => '');
+            } else {
+                $array = array('status' => 'success', 'error' => '', 'message' => $this->lang->line('success_message'));
+            }
         }
         echo json_encode($array);
     }

@@ -254,10 +254,11 @@ foreach ($medicineCategory as $dkey => $med_cat_value) {
             });
 
                  discount=isNaN((grandTotal * discount_percent / 100 )) ? 0 : (grandTotal * discount_percent / 100 );                 
-                var net_amount=((grandTotal-discount)+total_tax_amount);
+                total_tax_amount = 0;
+                var net_amount=(grandTotal-discount);
                __this.find('.total').val(grandTotal.toFixed(2));
                __this.find('.discount').val(discount.toFixed(2));
-               __this.find('.tax').val(total_tax_amount.toFixed(2));
+               __this.find('.tax').val('0.00');
                __this.find('.net_amount').val(net_amount.toFixed(2));
                __this.find('.payment_amount').val(net_amount.toFixed(2));
         }        
@@ -628,7 +629,7 @@ function getMedicineDetail(batch_obj,medicine_batch_detail_id,medicine_details){
 $(document).on('click','.add-record',function(){
 var table = document.getElementById("tableID");
         var id = total_rows+1;
-        var div = "<td><input type='hidden' name='total_rows[]' value='" + id + "'><select class='form-control select3 medicine_name' name='medicine_name_id_"+id+"'  id='medicine_name" + id + "' ><option value='<?php echo set_value('medicine_name'); ?>'><?php echo $this->lang->line('select') ?></option><?php foreach ($medicineName as $mvalue) { ?><option value='<?php echo $mvalue["id"]; ?>' data-category='<?php echo html_escape($mvalue["category_name"] ?? ""); ?>'><?php echo $mvalue["medicine_name"]; ?></option><?php } ?></select></td><td><input type='text' class='form-control medicine_category_display' readonly placeholder='-'></td><td><select name='batch_no_id_"+id+"' id='batch_no" + id + "' class='form-control batch_no select3'><option value='<?php echo set_value('batch_no'); ?>'><?php echo $this->lang->line('select') ?></option></select></td><td><input type='text' name='expire_date_"+id+"' readonly id='expire_date" + id + "' class='form-control exp_date'><input type='hidden' name='expiry_"+id+"' readonly id='expiry_" + id + "' class='form-control expiry'></td><td><div class='input-group'><input type='text' name='quantity_"+id+"' id='quantity" + id + "' class='form-control text-end qty'><span class='input-group-text text-danger available_qty' id='totalqty" + id + "'>&nbsp;&nbsp;</span></div><input type='hidden' class='available_quantity' name='available_quantity_"+id+"' id='available_quantity" + id + "'><input type='hidden' name='id[]' id='id" + id + "'></td><td><input type='hidden' name='sale_rate_price_"+id+"' id='sale_rate_price" + id + "'  class='form-control text-end sale_rate' readonly><input type='hidden' name='tpa_rate_"+id+"' id='tpa_rate" + id + "'  class='form-control text-end tpa_rate' readonly><input type='text' name='sale_price_"+id+"' id='sale_price" + id + "'  class='form-control text-end price' readonly></td><td><div class=''><div class='input-group'><input type='text' class='form-control right-border-none medicine_tax'  name='tax_1' readonly id='tax" + id + "' autocomplete='off'><span class='input-group-text'> %</span></div></div></td><td><div class=''><div class='input-group'><input type='text' class='form-control right-border-none medicine_discount'  name='mdiscount_" + id + "' id='mdiscount" + id + "'  autocomplete='off'><span class='input-group-text'> %</span></div></div></td><td><input type='text' name='amount_"+id+"' id='amount" + id + "' value='0.00' class='form-control text-end subtot' readonly></td>";
+        var div = "<td><input type='hidden' name='total_rows[]' value='" + id + "'><select class='form-control select3 medicine_name' name='medicine_name_id_"+id+"'  id='medicine_name" + id + "' ><option value='<?php echo set_value('medicine_name'); ?>'><?php echo $this->lang->line('select') ?></option><?php foreach ($medicineName as $mvalue) { ?><option value='<?php echo $mvalue["id"]; ?>' data-category='<?php echo html_escape($mvalue["category_name"] ?? ""); ?>'><?php echo $mvalue["medicine_name"]; ?></option><?php } ?></select></td><td><input type='text' class='form-control medicine_category_display' readonly placeholder='-'></td><td><select name='batch_no_id_"+id+"' id='batch_no" + id + "' class='form-control batch_no select3'><option value='<?php echo set_value('batch_no'); ?>'><?php echo $this->lang->line('select') ?></option></select></td><td><input type='text' name='expire_date_"+id+"' readonly id='expire_date" + id + "' class='form-control exp_date'><input type='hidden' name='expiry_"+id+"' readonly id='expiry_" + id + "' class='form-control expiry'></td><td><div class='input-group'><input type='text' name='quantity_"+id+"' id='quantity" + id + "' class='form-control text-end qty'><span class='input-group-text text-danger available_qty' id='totalqty" + id + "'>&nbsp;&nbsp;</span></div><input type='hidden' class='available_quantity' name='available_quantity_"+id+"' id='available_quantity" + id + "'><input type='hidden' name='id[]' id='id" + id + "'></td><td><input type='hidden' name='sale_rate_price_"+id+"' id='sale_rate_price" + id + "'  class='form-control text-end sale_rate' readonly><input type='hidden' name='tpa_rate_"+id+"' id='tpa_rate" + id + "'  class='form-control text-end tpa_rate' readonly><input type='text' name='sale_price_"+id+"' id='sale_price" + id + "'  class='form-control text-end price' readonly></td><td><input type='hidden' class='medicine_tax' name='tax_"+id+"' id='tax" + id + "' value='0'><div class='input-group'><input type='text' class='form-control right-border-none medicine_discount'  name='mdiscount_" + id + "' id='mdiscount" + id + "'  autocomplete='off'><span class='input-group-text'> %</span></div></td><td><input type='text' name='amount_"+id+"' id='amount" + id + "' value='0.00' class='form-control text-end subtot' readonly></td>";
         var row =  "<tr id='row" + id + "'>" + div + "<td><button type='button' data-row-id='"+id+"' class='btn btn-sm btn-outline-danger delete_row'><i class='fa fa-times'></i></button></td></tr>";
         var $newRow = $(row).appendTo('#tableID');
         $newRow.find('.select3').select2({ dropdownParent: $('#billModal') });
@@ -682,50 +683,28 @@ var table = document.getElementById("tableID");
     }
 
     function get_percentage(discountamt){
-        var discount_amount=$("#discount").val();
-        var discount_amount=(discount_amount != "") ? discount_amount: 0;
-        var total=$('#total').val();
-        var discount_percent=0;
-        var net_amount=0;     
-        var discount_amtt=0;
-        var total_tax_amount=0;
-        var grandTotal=0;
-        discount_percent=((parseFloat(discount_amount)/parseFloat(total))*100);
+        var discount_amount = parseFloat($("#discount").val());
+        discount_amount = isNaN(discount_amount) ? 0 : Math.max(0, discount_amount);
+        var total = parseFloat($('#total').val()) || 0;
+        var discount_percent = (total > 0) ? ((discount_amount / total) * 100) : 0;
         $('#discount_percent').val(discount_percent.toFixed(2));
-        var $tblrows = $(".tblProducts tbody tr");
-            
-        $tblrows.each(function (index) {
-            var $tblrow = $(this);  
-            var subTotal = $tblrow.find(".subtot").val();
-            var tax_percentage = $tblrow.find(".medicine_tax").val();
-            discount = isNaN((subTotal * discount_percent / 100 )) ? 0 : (subTotal * discount_percent / 100 );                   
-            var tax_amount=(((subTotal-discount)*tax_percentage) / 100 );                           
-            total_tax_amount += isNaN(tax_amount) ? 0 : tax_amount;      
-            var stval = parseFloat(subTotal);
-            grandTotal += isNaN(stval) ? 0 : stval;                                           
-        });
+        var net_amount = total - discount_amount;
+        if (net_amount < 0) net_amount = 0;
 
-        discount=isNaN((grandTotal * discount_percent / 100 )) ? 0 : (grandTotal * discount_percent / 100 );                 
-        var net_amount=((grandTotal-discount)+total_tax_amount);
-
-        $('.total').val(grandTotal.toFixed(2));
-        $('.tax').val(total_tax_amount.toFixed(2));
+        $('.tax').val('0.00');
         $('.net_amount').val(net_amount.toFixed(2));
         $('.payment_amount').val(net_amount.toFixed(2));
     }
 
     function amount_settlement(net_amount){
-      var total=$('#total').val();
-      var  tax=$('#tax').val();
-      var total=(parseInt(total)+parseInt(tax));     
-      var discount_amount=0;
-      if(total>net_amount){
-          discount_amount=(total-net_amount);
-           $('#discount').val(discount_amount.toFixed(2));
-      get_percentage(discount_amount);
-      net_amount=((parseInt(total)-parseInt(discount_amount))+parseInt(tax));
-        $('#net_amount').val(net_amount.toFixed(2));
-        $('#payment_amount').val(net_amount.toFixed(2));
+      var total = parseFloat($('#total').val()) || 0;
+      net_amount = parseFloat(net_amount) || 0;
+      if (total > net_amount) {
+          var discount_amount = total - net_amount;
+          $('#discount').val(discount_amount.toFixed(2));
+          get_percentage(discount_amount);
+          $('#net_amount').val(net_amount.toFixed(2));
+          $('#payment_amount').val(net_amount.toFixed(2));
       }
     }
 
@@ -1444,13 +1423,13 @@ function sr_update_amount() {
         }
     });
 
-    // final gross discount on grand total
+    // final gross discount on grand total (tax excluded)
     var discount   = isNaN(grandTotal * discount_percent / 100) ? 0 : (grandTotal * discount_percent / 100);
-    var net_amount = (grandTotal - discount) + total_tax_amount;
+    var net_amount = grandTotal - discount;
 
     $('#sr_total').val(grandTotal.toFixed(2));
     $('#sr_discount').val(discount.toFixed(2));
-    $('#sr_tax').val(total_tax_amount.toFixed(2));
+    $('#sr_tax').val('0.00');
     $('#sr_net_amount').val(net_amount.toFixed(2));
     $('#sr_payment_amount').val(net_amount.toFixed(2));
 }
@@ -1643,8 +1622,7 @@ function sr_loadBill() {
                     '<td><input type="text" name="sr_sale_qty_' + rid + '" class="form-control form-control-sm text-end sr_sale_qty sr-readonly-input" value="' + item.quantity + '" readonly></td>' +
                     '<td><input type="text" name="sr_quantity_' + rid + '" id="sr_quantity' + rid + '" class="form-control form-control-sm text-end sr_qty sr-qty-input" value="0"></td>' +
                     '<td><input type="text" name="sr_sale_price_' + rid + '" id="sr_sale_price' + rid + '" class="form-control form-control-sm text-end sr_price sr-readonly-input" value="' + item.sale_price + '" readonly></td>' +
-                    '<td><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_tax sr-readonly-input" name="sr_tax_' + rid + '" id="sr_tax' + rid + '" value="' + (item.tax || 0) + '" readonly><span class="input-group-text">%</span></div></td>' +
-                    '<td><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_discount" name="sr_mdiscount_' + rid + '" id="sr_mdiscount' + rid + '" value="' + (item.discount || 0) + '"><span class="input-group-text">%</span></div></td>' +
+                    '<td><input type="hidden" class="sr_medicine_tax" name="sr_tax_' + rid + '" id="sr_tax' + rid + '" value="0"><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_discount" name="sr_mdiscount_' + rid + '" id="sr_mdiscount' + rid + '" value="' + (item.discount || 0) + '"><span class="input-group-text">%</span></div></td>' +
                     '<td><input type="text" name="sr_amount_' + rid + '" id="sr_amount' + rid + '" class="form-control form-control-sm text-end sr_subtot sr-readonly-input" value="' + item.amount + '" readonly></td>' +
                     '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger sr_delete_row" data-row-id="' + rid + '" data-bs-toggle="tooltip" title="<?= $this->lang->line('remove') ?>"><i class="fa fa-times"></i></button></td>' +
                     '</tr>';
@@ -1693,7 +1671,6 @@ function sr_loadBill() {
                             parseFloat(r.discount).toFixed(2) +
                             (r.discount_percentage > 0 ? ' <small class="sr-prev-cell-dim">(' + r.discount_percentage + '%)</small>' : '') +
                         '</td>' +
-                        '<td class="text-end sr-prev-td sr-prev-cell-dim">' + parseFloat(r.tax).toFixed(2) + '</td>' +
                         '<td class="text-end sr-prev-td">' +
                             '<span class="sr-prev-badge-green">' +
                                 parseFloat(r.net_amount).toFixed(2) +
@@ -1708,7 +1685,7 @@ function sr_loadBill() {
                         '</tr>' +
                         // Hidden detail accordion row
                         '<tr class="sr-prev-detail-row" id="sr-prev-detail-' + i + '" style="display:none;">' +
-                        '<td colspan="7" class="sr-prev-detail-td">' +
+                        '<td colspan="6" class="sr-prev-detail-td">' +
                             '<div class="sr-prev-detail-wrap">' +
                                 '<table class="table mb-0 sr-prev-detail-table">' +
                                     '<thead>' +
@@ -1812,8 +1789,7 @@ $(document).on('click', '.sr_add_row', function () {
         '<td><input type="text" name="sr_sale_qty_' + row_id + '" class="form-control form-control-sm text-end sr_sale_qty sr-readonly-input" readonly placeholder="—"></td>' +
         '<td><input type="text" name="sr_quantity_' + row_id + '" id="sr_quantity' + row_id + '" class="form-control form-control-sm text-end sr_qty sr-qty-input"></td>' +
         '<td><input type="text" name="sr_sale_price_' + row_id + '" id="sr_sale_price' + row_id + '" class="form-control form-control-sm text-end sr_price sr-readonly-input" readonly></td>' +
-        '<td><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_tax sr-readonly-input" name="sr_tax_' + row_id + '" id="sr_tax' + row_id + '" value="0" readonly><span class="input-group-text">%</span></div></td>' +
-        '<td><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_discount" name="sr_mdiscount_' + row_id + '" id="sr_mdiscount' + row_id + '" value="0"><span class="input-group-text">%</span></div></td>' +
+        '<td><input type="hidden" class="sr_medicine_tax" name="sr_tax_' + row_id + '" id="sr_tax' + row_id + '" value="0"><div class="input-group input-group-sm"><input type="text" class="form-control right-border-none sr_medicine_discount" name="sr_mdiscount_' + row_id + '" id="sr_mdiscount' + row_id + '" value="0"><span class="input-group-text">%</span></div></td>' +
         '<td><input type="text" name="sr_amount_' + row_id + '" id="sr_amount' + row_id + '" class="form-control form-control-sm text-end sr_subtot sr-readonly-input" value="0.00" readonly></td>' +
         '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger sr_delete_row" data-row-id="' + row_id + '" data-bs-toggle="tooltip" title="<?= $this->lang->line('remove') ?>"><i class="fa fa-times"></i></button></td>' +
         '</tr>';

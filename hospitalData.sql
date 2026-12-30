@@ -3453,6 +3453,22 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `medicine_bad_stock`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `medicine_extra_stock` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `medicine_batch_details_id` int DEFAULT NULL,
+  `pharmacy_id` int DEFAULT NULL,
+  `inward_date` date NOT NULL,
+  `expiry_date` date NOT NULL,
+  `batch_no` varchar(100) NOT NULL,
+  `quantity` varchar(20) NOT NULL,
+  `note` text,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `pharmacy_id` (`pharmacy_id`),
+  KEY `medicine_batch_details_id` (`medicine_batch_details_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE `medicine_bad_stock` (
   `id` int NOT NULL AUTO_INCREMENT,
   `medicine_batch_details_id` int DEFAULT NULL,
@@ -3499,9 +3515,12 @@ CREATE TABLE `medicine_batch_details` (
   `inward_date` datetime NOT NULL,
   `expiry` date NOT NULL,
   `batch_no` varchar(100) NOT NULL,
+  `purchase_date` date DEFAULT NULL,
   `packing_qty` varchar(100) NOT NULL,
+  `stripe_qty` int NOT NULL DEFAULT '0',
   `purchase_rate_packing` varchar(100) NOT NULL,
   `quantity` varchar(200) NOT NULL,
+  `free_qty` int NOT NULL DEFAULT '0',
   `mrp` float(10,2) DEFAULT '0.00',
   `purchase_price` float(10,2) DEFAULT '0.00',
   `tax` float(10,2) DEFAULT '0.00',

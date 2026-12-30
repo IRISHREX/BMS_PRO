@@ -23,6 +23,8 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                                 <li><a class="dropdown-item" href="<?php echo base_url('admin/bill/pathology');?>"><i class="fas fa-flask me-1"></i> <?php echo $this->lang->line('pathology'); ?></a></li>
                                 <?php } if ($this->rbac->hasPrivilege('radiology_billing', 'can_view')) { ?>
                                 <li><a class="dropdown-item" href="<?php echo base_url('admin/bill/radiology');?>"><i class="fas fa-microscope me-1"></i> <?php echo $this->lang->line('radiology'); ?></a></li>
+                                <?php } if ($this->rbac->hasPrivilege('pathology_billing', 'can_view') || $this->rbac->hasPrivilege('radiology_billing', 'can_view')) { ?>
+                                <li><a class="dropdown-item" href="<?php echo base_url('admin/bill/combined');?>"><i class="fas fa-notes-medical me-1"></i> Pathology &amp; Radiology</a></li>
                                 <?php } if ($this->rbac->hasPrivilege('blood_bank_billing', 'can_view')) { ?>
                                 <li><a class="dropdown-item" href="<?php echo base_url('admin/bill/issueblood');?>"><i class="fas fa-tint me-1"></i> <?php echo $this->lang->line('blood_issue'); ?></a></li>
                                 <?php } if ($this->rbac->hasPrivilege('blood_bank_billing', 'can_view')) { ?>
