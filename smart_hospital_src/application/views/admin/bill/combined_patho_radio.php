@@ -339,9 +339,24 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
                 dataType: 'json',
                 success: function(res) {
                     if (res && res.status === 'success') {
-                        $tr.find('.cb_days').val(res.report_days || 0);
+                        var reportDays = parseInt(res.report_days, 10) || 0;
+                        $tr.find('.cb_days').val(reportDays);
                         $tr.find('.cb_tax').val(res.tax_percentage || 0);
                         $tr.find('.cb_amount').val((parseFloat(res.standard_charge) || 0).toFixed(2));
+                        var targetDate = new Date();
+                        targetDate.setDate(targetDate.getDate() + reportDays);
+                        var $dateInput = $tr.find('.cb_report_date');
+                        if (window.SHPicker && typeof SHPicker.setDate === 'function' && $dateInput.length) {
+                            SHPicker.setDate($dateInput[0], targetDate);
+                        } else if (typeof moment === 'function') {
+                            var phpFmt = '<?php echo $this->customlib->getHospitalDateFormat(); ?>';
+                            var mFmt = phpFmt.replace('d', 'DD').replace('m', 'MM').replace('Y', 'YYYY');
+                            $dateInput.val(moment(targetDate).format(mFmt));
+                        } else {
+                            var dd = String(targetDate.getDate()).padStart(2, '0');
+                            var mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+                            $dateInput.val(dd + '-' + mm + '-' + targetDate.getFullYear());
+                        }
                         recalc();
                     }
                 }

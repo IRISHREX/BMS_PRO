@@ -623,9 +623,13 @@ foreach ($testlist as $dkey => $testlist_value) {
 	$(document).on('input paste keyup','.discount', function(e){ 
 		var __this = $(e.target).closest('div.modal');
 		var discount_amount = parseFloat($(this).val());
-		discount_amount = isNaN(discount_amount) ? 0 : discount_amount;
+		discount_amount = isNaN(discount_amount) ? 0 : Math.max(0, discount_amount);
 		var total = parseFloat(__this.find('.total').val());
 		total = isNaN(total) ? 0 : total;
+		if (total > 0 && discount_amount > total) {
+			discount_amount = total;
+			$(this).val(discount_amount.toFixed(2));
+		}
 		var discount_percent = (total > 0) ? ((discount_amount / total) * 100) : 0;
 		__this.find('.discount_percent').val(discount_percent.toFixed(2));
 		update_amount_by_discount(__this, discount_amount);
@@ -643,6 +647,11 @@ foreach ($testlist as $dkey => $testlist_value) {
         grandTotal = isNaN(grandTotal) ? 0 : grandTotal;
 		let discount_amount = (entered_discount !== undefined) ? parseFloat(entered_discount) : (parseFloat(__this.find('.discount').val()) || 0);
 		discount_amount = isNaN(discount_amount) ? 0 : Math.max(0, discount_amount);
+		if (grandTotal > 0 && discount_amount > grandTotal) {
+			discount_amount = grandTotal;
+			__this.find('.discount').val(discount_amount.toFixed(2));
+			__this.find('.discount_percent').val('100.00');
+		}
 		var discount_ratio = (grandTotal > 0) ? (discount_amount / grandTotal) : 0;
 		$tblrows.each(function () {
 			var $tblrow = $(this);
