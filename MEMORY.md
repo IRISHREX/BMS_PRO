@@ -54,3 +54,13 @@
   - Added auto-creation of missing `medicine_extra_stock` table in `Pharmacy_model::ensureExtraStockTable()` and `hospitalData.sql`, guarded expiry parsing and DB return check in `Pharmacy::addExtraStock()`, removed duplicate hidden input, and added AJAX error handlers in `search.php`.
   - Verified all 20 touched PHP files with `php -l` (0 errors).
 - **Resolution**: All 6 requested items are implemented and syntax-verified cleanly.
+
+## 7. Discount Cap at Subtotal & Combined Billing Report Date Auto-Advance (2026-12-30)
+- **Title**: Cap flat discount amount at subtotal on /admin/bill/pathology and /admin/bill/radiology so Net Amount never goes negative; auto-advance Report Date by Report Days when selecting a test on /admin/bill/combined.
+- **Steps Taken**:
+  - Added clamping logic in discount handlers of `bill/pathology/pathology.php`, `bill/radiology/radiology.php`, `pathology/reportDetail.php`, `radio/reportDetail.php`: entering a discount > subtotal caps it at subtotal (`100.00%`), Net Amount becomes `0.00`.
+  - Added Report Date auto-advance in `bill/combined_patho_radio.php`: selecting a test with `Report Days > 0` sets `Report Date` to `today + report_days` via `SHPicker.setDate` / `moment` / fallback date formatting.
+  - Verified all 5 patched PHP files with `php -l` locally and remotely (0 lint errors).
+  - Committed `7fabc83f` on branch `fix/billing-pharmacy-updates` and pushed to GitHub.
+  - Deployed directly into `domains/mkinfotrack.com/public_html/hospital` on `u832627210@147.93.17.56:65002`; `application/config/database.php` left untouched.
+- **Resolution**: Patch committed, pushed to GitHub, deployed live, and syntax-verified cleanly.
