@@ -11,3 +11,4 @@ Allowed states: `pending`, `completed`, `canceled`
 - [completed] Fix billing discount amount rounding, PDF original test amount, combined pathology/radiology billing & merged/separate print, pharmacy bill/return tax removal, and extra stock save/history (updated: 2026-12-30 08:20:00)
 - [completed] Cap flat discount at subtotal & auto-advance combined billing report date (updated: 2026-12-30 09:36:00)
 - [completed] Fix exact sale return proportional flat discount calculation & add header Purchase Date next to Bill Date (updated: 2026-12-30 16:30:00)
+- [completed] Make discount amount the source of truth across all billing pages (updated: 2027-01-02 21:30:00)

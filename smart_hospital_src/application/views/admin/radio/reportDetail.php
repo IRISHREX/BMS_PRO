@@ -245,7 +245,7 @@ foreach ($testlist as $dkey => $testlist_value) {
         gettestradiodetails($(this),$(this).val());
     });
         
-    $(document).on('input paste keyup','.tax_percent,.discount_percent,.qty,.medicine_category,.medicine_name,.batch_no,.price', function(e){ 
+    $(document).on('input paste keyup','.tax_percent,.qty,.medicine_category,.medicine_name,.batch_no,.price', function(e){ 
         update_amount($(e.target).closest('div.modal'));
     });
 
@@ -503,7 +503,27 @@ foreach ($testlist as $dkey => $testlist_value) {
         }
     });
 
-    let update_amount=(__this)=>{
+    $(document).on('input paste keyup','.discount_percent', function(e){ 
+        update_amount($(e.target).closest('div.modal'), true);
+    });
+
+    let update_amount=(__this, from_percent = false)=>{
+        if (!from_percent) {
+            var fixed_discount = parseFloat(__this.find('.discount').val()) || 0;
+            var sum_total = 0;
+            __this.find(".tblProducts tbody tr").each(function () {
+                sum_total += parseFloat($(this).find("td input.amount").val()) || 0;
+            });
+            fixed_discount = isNaN(fixed_discount) ? 0 : Math.max(0, fixed_discount);
+            if (sum_total > 0 && fixed_discount > sum_total) {
+                fixed_discount = sum_total;
+                __this.find('.discount').val(fixed_discount.toFixed(2));
+            }
+            var calc_pct = (sum_total > 0) ? ((fixed_discount / sum_total) * 100) : 0;
+            __this.find('.discount_percent').val(calc_pct.toFixed(2));
+            update_amount_by_discount(__this, fixed_discount);
+            return;
+        }
 		var discount_raw=0;
 		var grandTotal = 0; 
         var total_tax_amount = 0;

@@ -270,7 +270,9 @@ $currency_symbol = $this->customlib->getHospitalCurrencyFormat();
         if (discountMode === 'percent') {
             discountPct = parseFloat($('#cb_discount_percent').val()) || 0;
             discountAmt = (subtotal * discountPct) / 100;
+            if (subtotal > 0 && discountAmt > subtotal) discountAmt = subtotal;
             $('#cb_discount').val(discountAmt.toFixed(2));
+            discountMode = 'amount';
         } else {
             discountAmt = parseFloat($('#cb_discount').val()) || 0;
             if (discountAmt < 0) discountAmt = 0;

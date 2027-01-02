@@ -73,3 +73,11 @@
   - Added `header_purchase_date` next to `Bill Date` (`txtDate10`) in `views/admin/pharmacy/purchase.php`, auto-filling empty row `purchase_date[]` inputs, with fallback in `Pharmacy::addBillSupplier()`.
   - Verified all 4 modified PHP files with `php -l` locally and remotely (0 errors).
 - **Resolution**: Exact sale return discount (`1200 - 200 = 1000.00`, `600 - 100 = 500.00`) and header Purchase Date are committed, pushed, and deployed live.
+
+## 9. Make Discount Amount the Source of Truth Across All Billing Pages (2027-01-02)
+- **Title**: Ensure billing calculations always focus on the entered Discount ($) amount rather than Discount (%) so adding/removing/editing tests on a bill preserves the discount amount and recalculates the percentage instead of changing the discount amount.
+- **Steps Taken**:
+  - Updated `update_amount(__this, from_percent = false)` and split `.discount_percent` listener in `views/admin/bill/pathology/pathology.php`, `views/admin/bill/radiology/radiology.php`, `views/admin/pathology/reportDetail.php`, and `views/admin/radio/reportDetail.php` so all test/price/qty/tax changes preserve `.discount` and recalculate `.discount_percent` via `update_amount_by_discount()`. Only typing into `.discount_percent` recalculates `.discount`.
+  - Updated `recalc()` in `views/admin/bill/combined_patho_radio.php` to reset `discountMode = 'amount'` after applying a percentage entry so subsequent test changes preserve `#cb_discount`.
+  - Verified all 5 modified PHP files with `php -l` (0 syntax errors).
+- **Resolution**: Implemented across all billing pages, syntax-checked, and pushed to `fix/billing-pharmacy-updates`.
